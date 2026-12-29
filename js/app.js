@@ -13,6 +13,7 @@ import {
 import { icono, pintarIconos, avatar } from './iconos.js';
 import { crearSonido } from './sonido.js';
 import { iniciarAmbiente } from './ambiente.js';
+import { crearConexion, generarCodigo } from './remoto.js';
 
 // ── Atajos de DOM ────────────────────────────────────────────────────────
 const $ = (selector, raiz = document) => raiz.querySelector(selector);
@@ -53,6 +54,7 @@ let resultadoFinal = null;
 let girando = false;
 let cartaPendiente = false;
 let ignorarCierreCarta = false;
+let ignorarCierrePausa = false;
 
 // Reloj de carta
 let relojTotal = 0;
@@ -63,6 +65,15 @@ let relojCorriendo = false;
 
 const sonido = crearSonido(() => Boolean(ajustes.sonido));
 
+// Modo a distancia: el anfitrión es la autoridad (su JS corre las reglas); el invitado envía acciones.
+let modoRemoto = false;
+let soyAnfitrion = false;
+let conexion = null;
+let codigoRemoto = '';
+let configAnfitrion = null;
+let nombreInvitadoPropio = '';
+let avatarInvitadoPropio = 'mujer';
+
 const PANTALLAS = {
   inicio: $('#pantalla-inicio'),
   preparar: $('#pantalla-preparar'),
@@ -70,6 +81,7 @@ const PANTALLAS = {
   final: $('#pantalla-final'),
   mazos: $('#pantalla-mazos'),
   opciones: $('#pantalla-opciones'),
+  remoto: $('#pantalla-remoto'),
   salida: $('#pantalla-salida'),
 };
 
@@ -345,6 +357,12 @@ function renderJuego() {
   $('#turno-ayuda').textContent = efectivo < partida.nivelMax
     ? `Tirá el dado. Este tramo va hasta ${nivel.nombre}.`
     : 'Tirá el dado y avanzá por el tablero.';
+  if (modoRemoto) {
+    $('#turno-ayuda').textContent = esMiTurno()
+      ? '¡Tu turno! Tirala cuando quieras.'
+      : `Turno de ${partida.nombres[turno]} — está pensando…`;
+  }
+  pintarRemotoEstado();
 
   $('#chispas-noche').textContent = String(partida.chispas);
   $('#nivel-actual').textContent = String(efectivo);
@@ -361,7 +379,7 @@ function renderJuego() {
     dado.setAttribute('aria-label', 'Dado sin tirar');
   }
 
-  $('#btn-dado').disabled = girando || partida.fase !== 'turno';
+  $('#btn-dado').disabled = girando || partida.fase !== 'turno' || (modoRemoto && !esMiTurno());
 
   const avance = Math.max(partida.tokens[0], partida.tokens[1]) / META;
   const porcentaje = Math.round(avance * 100);
@@ -479,6 +497,12 @@ async function viajarFicha(jugador, desde, hasta) {
 
 async function tirar() {
   if (!partida || partida.fase !== 'turno' || girando) return;
+  // En remoto, el invitado no tira localmente: el anfitrión tira por él y difunde el estado.
+  if (modoRemoto && !soyAnfitrion) {
+    conexion?.enviar({ tipo: 'accion', accion: 'tirar' });
+    anunciar('Tiraste el dado. Esperando que llegue tu carta…');
+    return;
+  }
   girando = true;
   const boton = $('#btn-dado');
   boton.disabled = true;
@@ -523,6 +547,7 @@ async function tirar() {
   partida = nueva;
   guardar('partida', partida);
   renderJuego();
+  difundirEstado();
   if (partida.cartaActual) {
     if (!reducido) await esperar(140);
     cartaPendiente = true;
@@ -652,6 +677,216 @@ function abrirCarta() {
   sonido.carta();
 }
 
+// ── Modo a distancia ─────────────────────────────────────────────────────
+// El anfitrión corre las reglas y difunde el estado; el invitado envía acciones
+// (tirar, resolver, terminar) y aplica los estados que recibe.
+
+function esMiTurno() {
+  if (!partida) return false;
+  return !modoRemoto || partida.turno === (soyAnfitrion ? 0 : 1);
+}
+
+function difundirEstado() {
+  if (modoRemoto && soyAnfitrion && partida) {
+    conexion?.enviar({ tipo: 'estado', partida });
+  }
+}
+
+function cortarRemoto() {
+  try { conexion?.cerrar(); } catch { /* ya estaba cerrada */ }
+  conexion = null;
+  modoRemoto = false;
+  soyAnfitrion = false;
+  codigoRemoto = '';
+  configAnfitrion = null;
+}
+
+function pintarRemotoEstado() {
+  const etiqueta = $('#remoto-estado');
+  if (!etiqueta) return;
+  etiqueta.hidden = !modoRemoto;
+  if (!modoRemoto) return;
+  etiqueta.textContent = conexion?.abierta
+    ? `A distancia · sala ${codigoRemoto}`
+    : 'A distancia · conexión cortada';
+}
+
+/** Aplica una acción del invitado (o propia, si soy el anfitrión) y difunde el estado. */
+function aplicarAccionEntrante(mensaje) {
+  if (!partida || !mensaje) return;
+  if (mensaje.accion === 'tirar') {
+    if (partida.fase !== 'turno') return;
+    const nueva = aplicarTirada(partida, tirarDado(), mazoDeLaNoche());
+    if (!nueva) return;
+    partida = nueva;
+    guardar('partida', partida);
+    if (pantallaActual === 'juego') renderJuego();
+    difundirEstado();
+    if (partida.cartaActual) abrirCarta();
+  } else if (mensaje.accion === 'resolver') {
+    if (partida.fase !== 'carta' && partida.fase !== 'final') return;
+    const antes = partida.chispas;
+    const resuelta = resolverCarta(partida, Boolean(mensaje.hecho));
+    if (!resuelta) return;
+    partida = resuelta;
+    // Si este teléfono tenía la carta abierta por el estado remoto, cerrarla sin resolverla de nuevo.
+    if ($('#dlg-carta').open) {
+      ignorarCierreCarta = true;
+      $('#dlg-carta').close('remoto');
+    }
+    if (partida.fase === 'terminada') {
+      difundirEstado();
+      if (partida.chispas > antes) estallido();
+      finalizarNoche(Boolean(partida.finalizada));
+      return;
+    }
+    guardar('partida', partida);
+    if (pantallaActual === 'juego') renderJuego();
+    difundirEstado();
+    if (partida.chispas > antes) {
+      sonido.chispa();
+      estallido();
+    }
+  } else if (mensaje.accion === 'terminar') {
+    if ($('#dlg-carta').open) {
+      ignorarCierreCarta = true;
+      $('#dlg-carta').close('pausa');
+    }
+    partida = terminarNoche(partida);
+    difundirEstado();
+    finalizarNoche(false);
+  }
+}
+
+/** Recibe el estado completo del anfitrión (invitado) y lo aplica en pantalla. */
+function aplicarEstadoRemoto(nueva) {
+  if (!nueva || typeof nueva !== 'object') return;
+  const anterior = partida;
+  partida = nueva;
+  if (nueva.fase === 'terminada') {
+    if ($('#dlg-carta').open) {
+      ignorarCierreCarta = true;
+      $('#dlg-carta').close('remoto');
+    }
+    finalizarNoche(Boolean(nueva.finalizada));
+    if ($('#dlg-pausa').open) {
+      ignorarCierrePausa = true;
+      $('#dlg-pausa').close('remoto');
+    }
+    return;
+  }
+  // Si el anfitrión ya resolvió la carta, este teléfono todavía puede tenerla abierta: cerrarla.
+  if (nueva.fase === 'turno' && $('#dlg-carta').open) {
+    ignorarCierreCarta = true;
+    $('#dlg-carta').close('remoto');
+  }
+  guardar('partida', partida);
+  if (pantallaActual !== 'juego') mostrar('juego');
+  else renderJuego();
+  if (anterior && nueva.chispas > anterior.chispas) {
+    sonido.chispa();
+    estallido();
+  }
+  if ((nueva.fase === 'carta' || nueva.fase === 'final') && nueva.cartaActual) {
+    if ($('#dlg-carta').open) llenarCarta();
+    else abrirCarta();
+  }
+}
+
+/** Arma la partida cuando el invitado se presenta (anfitrión). */
+function iniciarPartidaRemota(mensajeInvitado) {
+  if (!configAnfitrion) return;
+  const nombreInvitado = String(mensajeInvitado.nombre || '').replace(/\s+/g, ' ').trim().slice(0, 24) || 'Invitado';
+  const avatarInvitado = normalizarAvatar(mensajeInvitado.avatar, 1);
+  perfil.nombres = [configAnfitrion.nombre, nombreInvitado];
+  perfil.avatares = [configAnfitrion.avatar, avatarInvitado];
+  perfil.nivelMax = configAnfitrion.nivelMax;
+  perfil.palabra = configAnfitrion.palabra;
+  guardarPerfil();
+  configAnfitrion = null;
+  partida = crearPartida({
+    nombres: perfil.nombres, nivelMax: perfil.nivelMax, palabra: perfil.palabra, avatares: perfil.avatares,
+  });
+  guardar('partida', partida);
+  resultadoFinal = null;
+  mostrar('juego');
+  difundirEstado();
+  anunciar(`Se conectó ${nombreInvitado}. ¡Empieza ${partida.nombres[partida.turno]}!`);
+}
+
+function alRecibirRemoto(mensaje) {
+  if (!mensaje || typeof mensaje !== 'object') return;
+  if (mensaje.tipo === 'sistema') {
+    if (mensaje.evento === 'par-entró') anunciar('Tu pareja se conectó a la sala.');
+    if (mensaje.evento === 'par-salió') {
+      anunciar('Tu pareja se desconectó.');
+      pintarRemotoEstado();
+    }
+    return;
+  }
+  if (mensaje.tipo === 'pausa') {
+    abrirPausa(true);
+    return;
+  }
+  if (mensaje.tipo === 'pausa-cierre') {
+    if ($('#dlg-pausa').open) {
+      ignorarCierrePausa = true;
+      $('#dlg-pausa').close('seguir');
+    }
+    return;
+  }
+  if (soyAnfitrion) {
+    if (mensaje.tipo === 'hola') iniciarPartidaRemota(mensaje);
+    else if (mensaje.tipo === 'accion') aplicarAccionEntrante(mensaje);
+  } else if (mensaje.tipo === 'estado') {
+    aplicarEstadoRemoto(mensaje.partida);
+  }
+}
+
+function errorRemoto(texto) {
+  const caja = $('#error-remoto');
+  caja.hidden = !texto;
+  caja.textContent = texto || '';
+}
+
+function abrirRemoto() {
+  $('#remi-nombre').value = perfil.nombres[0] || '';
+  $('#remi-avatar').value = perfil.avatares[0];
+  $('#remi-nivel').value = String(perfil.nivelMax || 2);
+  $('#remi-palabra').value = perfil.palabra || 'Pausa';
+  $('#remu-nombre').value = perfil.nombres[1] || '';
+  $('#remu-avatar').value = perfil.avatares[1];
+  $('#remu-codigo').value = '';
+  $('#rem-sala-espera').hidden = true;
+  $('#btn-cancelar-sala').hidden = true;
+  errorRemoto(null);
+  mostrar('remoto');
+}
+
+function conectarACodigo(codigo, esAnfitrion) {
+  modoRemoto = true;
+  soyAnfitrion = esAnfitrion;
+  codigoRemoto = codigo;
+  conexion = crearConexion(codigo, {
+    alRecibir: alRecibirRemoto,
+    alCambiarEstado: (estado) => {
+      if (estado === 'abierta') {
+        $('#btn-cancelar-sala').hidden = false;
+        if (esAnfitrion) {
+          $('#rem-espera-texto').textContent = 'Sala creada. Esperando a que se conecte…';
+        } else {
+          $('#rem-unirse-texto').textContent = 'Conectado. Esperando que el anfitrión empiece…';
+          conexion?.enviar({ tipo: 'hola', nombre: nombreInvitadoPropio, avatar: avatarInvitadoPropio });
+        }
+      }
+      if (estado === 'cerrada' && modoRemoto) {
+        anunciar('Se cortó la conexión con la sala.');
+      }
+      pintarRemotoEstado();
+    },
+  });
+}
+
 function finalizarNoche(finalizada) {
   if (!partida) return;
   const { chispas } = partida;
@@ -663,6 +898,7 @@ function finalizarNoche(finalizada) {
   girando = false;
   cartaPendiente = false;
   detenerReloj();
+  cortarRemoto();
   sonido.final();
   mostrar('final');
   anunciar(finalizada
@@ -686,7 +922,7 @@ function renderFinal() {
       : `La noche se cortó cuando quisieron. Lo jugado queda como recuerdo y la próxima empieza de cero.`);
   const cajaAvatares = $('#final-avatares');
   cajaAvatares.replaceChildren();
-  (r.avatares || ['mujer', 'hombre']).forEach((genero, i) => {
+  (r.avatares || ['hombre', 'mujer']).forEach((genero, i) => {
     const disco = document.createElement('span');
     disco.className = `avatar-disc avatar-${genero}`;
     disco.append(avatar(genero));
@@ -699,12 +935,13 @@ function renderFinal() {
 }
 
 // ── Pausa y seguridad ────────────────────────────────────────────────────
-function abrirPausa() {
+function abrirPausa(origenRemoto = false) {
   if (!partida || $('#dlg-pausa').open || $('#dlg-edad').open) return;
   $('#pausa-palabra').textContent = `«${partida.palabra}»`;
   sonido.pausa();
   $('#dlg-pausa').showModal();
   $('#dlg-pausa').querySelector('[value="seguir"]').focus();
+  if (modoRemoto && origenRemoto !== true) conexion?.enviar({ tipo: 'pausa' });
 }
 
 function terminarPorPausa() {
@@ -873,6 +1110,47 @@ function conectarEventos() {
     if (partida.fase !== 'turno' && partida.cartaActual) abrirCarta();
   });
   $('#btn-mazos').addEventListener('click', () => mostrar('mazos'));
+  $('#btn-remoto').addEventListener('click', abrirRemoto);
+
+  // A distancia: crear sala (anfitrión) y unirse con código (invitado)
+  $('#btn-crear-sala').addEventListener('click', () => {
+    configAnfitrion = {
+      nombre: $('#remi-nombre').value.replace(/\s+/g, ' ').trim().slice(0, 24) || 'Anfitrión',
+      avatar: normalizarAvatar($('#remi-avatar').value, 0),
+      nivelMax: [1, 2, 3].includes(Number($('#remi-nivel').value)) ? Number($('#remi-nivel').value) : 2,
+      palabra: $('#remi-palabra').value.trim() || 'Pausa',
+    };
+    errorRemoto(null);
+    $('#rem-sala-espera').hidden = false;
+    $('#rem-espera-texto').textContent = 'Conectando con el servidor…';
+    conectarACodigo(generarCodigo(), true);
+    $('#rem-codigo-grande').textContent = codigoRemoto;
+  });
+  $('#btn-unirse').addEventListener('click', () => {
+    const codigo = $('#remu-codigo').value.trim().toUpperCase();
+    if (!/^[A-Z0-9]{6}$/.test(codigo)) {
+      errorRemoto('Escribí un código de 6 caracteres, como el que te compartió tu pareja.');
+      $('#remu-codigo').focus();
+      return;
+    }
+    errorRemoto(null);
+    nombreInvitadoPropio = $('#remu-nombre').value.replace(/\s+/g, ' ').trim().slice(0, 24) || 'Invitado';
+    avatarInvitadoPropio = normalizarAvatar($('#remu-avatar').value, 1);
+    perfil.nombres[1] = nombreInvitadoPropio;
+    perfil.avatares[1] = avatarInvitadoPropio;
+    guardarPerfil();
+    $('#rem-unirse-texto').textContent = 'Conectando con la sala…';
+    conectarACodigo(codigo, false);
+  });
+  $('#btn-cancelar-sala').addEventListener('click', () => {
+    cortarRemoto();
+    $('#rem-sala-espera').hidden = true;
+    $('#btn-cancelar-sala').hidden = true;
+    $('#rem-espera-texto').textContent = 'Esperando a que se conecte…';
+    $('#rem-unirse-texto').textContent = 'Escribí el código que te compartió tu pareja y entrá.';
+    pintarRemotoEstado();
+    anunciar('Sala cancelada.');
+  });
   $('#btn-como').addEventListener('click', () => {
     const d = $('#dlg-como');
     if (!d.open) { d.showModal(); d.querySelector('[autofocus]')?.focus(); }
@@ -1031,6 +1309,13 @@ function conectarEventos() {
     resetReloj();
     if (ignorarCierreCarta) { ignorarCierreCarta = false; return; }
     if (!partida || (partida.fase !== 'carta' && partida.fase !== 'final')) return;
+    if (modoRemoto) {
+      // En remoto no se resuelve en este teléfono: la autoridad es el anfitrión.
+      const hechoRemoto = valor === 'hecho';
+      if (soyAnfitrion) aplicarAccionEntrante({ accion: 'resolver', hecho: hechoRemoto });
+      else conexion?.enviar({ tipo: 'accion', accion: 'resolver', hecho: hechoRemoto });
+      return;
+    }
     const hecho = valor === 'hecho';
     const antes = partida.chispas;
     const resuelta = resolverCarta(partida, hecho);
@@ -1064,7 +1349,21 @@ function conectarEventos() {
   dlgPausa.addEventListener('close', () => {
     const valor = dlgPausa.returnValue;
     dlgPausa.returnValue = '';
-    if (valor === 'terminar') { terminarPorPausa(); return; }
+    const cierreRemoto = ignorarCierrePausa;
+    ignorarCierrePausa = false;
+    // Al seguir jugando se avisa al otro teléfono para que cierre su pausa también.
+    if (modoRemoto && !cierreRemoto && valor !== 'terminar') {
+      conexion?.enviar({ tipo: 'pausa-cierre' });
+    }
+    if (valor === 'terminar') {
+      if (modoRemoto && soyAnfitrion) { aplicarAccionEntrante({ accion: 'terminar' }); return; }
+      if (modoRemoto && !soyAnfitrion && conexion?.abierta) {
+        conexion.enviar({ tipo: 'accion', accion: 'terminar' });
+        return;
+      }
+      terminarPorPausa();
+      return;
+    }
     if (pantallaActual === 'juego') {
       if (cartaPendiente) abrirCarta();
       else renderJuego();

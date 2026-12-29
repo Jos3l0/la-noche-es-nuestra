@@ -1645,3 +1645,49 @@ html[data-discreto="true"] .jugador-relleno { background: #aab8cc; }
 html[data-discreto="true"] .pantalla-inicio::before { display: none; }
 html[data-discreto="true"] .icono-foto { filter: saturate(.45); }
 html[data-discreto="true"] .avatar-svg { filter: saturate(.45); }
+
+/* ══ V6 · A distancia: tarjetas de sala y código grande ══ */
+.remoto-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+  margin-top: 1.6rem;
+}
+@media (min-width: 640px) { .remoto-grid { grid-template-columns: 1fr 1fr; } }
+.remoto-tarjeta {
+  display: flex;
+  flex-direction: column;
+  gap: .85rem;
+  padding: 1.25rem;
+  border-radius: 22px;
+  border: 1px solid var(--panel-borde);
+  background: linear-gradient(165deg in oklab, rgba(255, 235, 220, .07), rgba(255, 235, 220, .02));
+  box-shadow: var(--sombra), inset 0 1px 0 rgba(255, 240, 220, .10);
+}
+.remoto-tarjeta .btn { width: 100%; margin-top: .3rem; }
+.rem-codigo-texto { margin: 0; text-align: center; font-size: .9rem; color: var(--tinta-suave); }
+.rem-codigo {
+  margin: 0;
+  text-align: center;
+  font-family: var(--serif);
+  font-size: clamp(2.2rem, 9vw, 3rem);
+  font-weight: 700;
+  letter-spacing: .35em;
+  text-indent: .35em;
+  color: var(--oro-fuerte);
+  text-shadow: 0 0 26px rgba(238, 194, 125, .45);
+}
+.codigo-input {
+  text-transform: uppercase;
+  letter-spacing: .3em;
+  text-align: center;
+  font-weight: 700;
+}
+.remoto-estado {
+  margin: .55rem 0 0;
+  font-size: .78rem;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--oro);
+}

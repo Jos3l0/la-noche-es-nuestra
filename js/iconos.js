@@ -42,6 +42,10 @@ const ICONOS = {
     ['path', { d: 'M12 22c4 0 7-3 7-7 0-3-2-5-4-8-1 2-2 3-3 3 0-3-1-6-3-8 0 4-4 6-4 11 0 5 3 9 7 9z' }],
   ],
   play: [['path', { d: 'M8 5l11 7-11 7z' }]],
+  mundo: [
+    circulo(12, 12, 8.5),
+    ['path', { d: 'M3.5 12h17M12 3.5c2.4 2.4 3.6 5.2 3.6 8.5s-1.2 6.1-3.6 8.5c-2.4-2.4-3.6-5.2-3.6-8.5s1.2-6.1 3.6-8.5z' }],
+  ],
 
   // Categorías del tablero: emblemas rellenos estilo sello dorado (siluetas con detalle oscuro)
   inicio: [

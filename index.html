@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self' ws: wss:; manifest-src 'self'; worker-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
   <title>La Noche es Nuestra — juego de cartas y complicidad para parejas</title>
   <meta name="description" content="Un tablero, un dado y cartas para dos. Juego de intimidad para parejas, gratis en el navegador, sin cuentas y sin conexión.">
   <meta name="theme-color" content="#150a1b">
@@ -44,6 +44,7 @@
         <button id="btn-empezar" class="btn btn-primario btn-grande" type="button">Empezar la noche</button>
         <div class="acciones-secundarias">
           <button id="btn-mazos" class="btn btn-fantasma" type="button"><span data-icono="mazo"></span> Nuestras cartas</button>
+          <button id="btn-remoto" class="btn btn-fantasma" type="button"><span data-icono="mundo"></span> A distancia</button>
           <button id="btn-como" class="btn btn-fantasma" type="button"><span data-icono="libro"></span> Cómo se juega</button>
         </div>
       </div>
@@ -122,6 +123,7 @@
         <div class="termometro">
           <div class="termometro-barra" role="progressbar" aria-label="Avance hacia el final" aria-valuemin="0" aria-valuemax="100" id="termometro-barra"><div class="termometro-relleno" id="termometro-relleno"></div></div>
           <p class="termometro-texto" id="termometro-texto">Tramo 1 de 3</p>
+          <p class="remoto-estado" id="remoto-estado" hidden></p>
         </div>
         <p class="sr-only" id="fichas-resumen" aria-live="polite"></p>
       </div>
@@ -228,6 +230,79 @@
 
       <div class="acciones-form">
         <button type="button" class="btn btn-primario" data-volver="origen">Volver</button>
+      </div>
+    </section>
+
+    <!-- ── A distancia ────────────────────────────────────────────────── -->
+    <section class="pantalla" id="pantalla-remoto" data-pantalla="remoto" aria-labelledby="titulo-remoto" hidden>
+      <p class="sobretitulo">A distancia</p>
+      <h2 id="titulo-remoto" class="titulo-seccion">Jueguen desde lejos</h2>
+      <p class="bajada">Cada uno en su teléfono, unidos por internet con un código de sala. El anfitrión lleva la partida: tira el dado, reparte las cartas y sincroniza todo en vivo. La pausa y la palabra clave funcionan igual: si alguien frena, frenan los dos.</p>
+
+      <div class="remoto-grid">
+        <div class="remoto-tarjeta">
+          <h3 class="subtitulo">Crear una sala</h3>
+          <div class="campo">
+            <label for="remi-nombre">Tu nombre</label>
+            <input id="remi-nombre" type="text" maxlength="24" autocomplete="off" placeholder="Tu nombre o apodo">
+          </div>
+          <div class="campo-doble">
+            <div class="campo">
+              <label for="remi-avatar">Tu avatar</label>
+              <select id="remi-avatar" aria-label="Tu avatar">
+                <option value="hombre" selected>Él</option>
+                <option value="mujer">Ella</option>
+              </select>
+            </div>
+            <div class="campo">
+              <label for="remi-nivel">Nivel máximo</label>
+              <select id="remi-nivel" aria-label="Nivel máximo de la noche">
+                <option value="1">1 · Coqueto</option>
+                <option value="2" selected>2 · Picante</option>
+                <option value="3">3 · Íntimo</option>
+              </select>
+            </div>
+          </div>
+          <div class="campo">
+            <label for="remi-palabra">Palabra clave</label>
+            <input id="remi-palabra" type="text" maxlength="24" autocomplete="off" value="Pausa">
+          </div>
+          <button id="btn-crear-sala" class="btn btn-primario btn-grande" type="button">Crear sala</button>
+          <div id="rem-sala-espera" hidden>
+            <p class="rem-codigo-texto">Compartile este código a tu pareja:</p>
+            <p class="rem-codigo" id="rem-codigo-grande" aria-live="polite">------</p>
+            <p class="ayuda" id="rem-espera-texto">Esperando a que se conecte…</p>
+          </div>
+        </div>
+
+        <div class="remoto-tarjeta">
+          <h3 class="subtitulo">Unirme a una sala</h3>
+          <div class="campo">
+            <label for="remu-nombre">Tu nombre</label>
+            <input id="remu-nombre" type="text" maxlength="24" autocomplete="off" placeholder="Tu nombre o apodo">
+          </div>
+          <div class="campo-doble">
+            <div class="campo">
+              <label for="remu-avatar">Tu avatar</label>
+              <select id="remu-avatar" aria-label="Tu avatar">
+                <option value="hombre">Él</option>
+                <option value="mujer" selected>Ella</option>
+              </select>
+            </div>
+            <div class="campo">
+              <label for="remu-codigo">Código de la sala</label>
+              <input id="remu-codigo" class="codigo-input" type="text" maxlength="6" autocomplete="off" placeholder="ABC123" aria-describedby="rem-unirse-texto">
+            </div>
+          </div>
+          <button id="btn-unirse" class="btn btn-primario btn-grande" type="button">Unirme</button>
+          <p class="ayuda" id="rem-unirse-texto">Escribí el código que te compartió tu pareja y entrá.</p>
+        </div>
+      </div>
+
+      <p class="error" id="error-remoto" role="alert" hidden></p>
+      <div class="acciones-form">
+        <button id="btn-cancelar-sala" class="btn btn-peligro" type="button" hidden>Cancelar sala</button>
+        <button type="button" class="btn btn-fantasma" data-volver="inicio">Volver</button>
       </div>
     </section>
 
