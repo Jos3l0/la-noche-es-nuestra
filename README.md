@@ -4,6 +4,12 @@ Juego web para parejas: un tablero de 36 casillas, un dado y cartas de complicid
 
 **Cómo se juega:** cada uno tira el dado y avanza su ficha. La casilla reparte una carta (Confesión, Desafío, Beso, Caricia, Brindis, Sorpresa); si caen juntos, un Encuentro. Al hacer una carta suman chispas compartidas; «Paso» nunca penaliza. La intensidad sube por tramos del tablero hasta el techo que elijan (Coqueto, Picante o Íntimo). Llegar a la casilla final cierra la noche. Pueden escribir sus propias cartas y mezclarlas con el mazo original. El botón **Pausa** (o Esc) frena todo, siempre.
 
+## En vivo
+
+- **Juego:** https://la-noche-es-nuestra.jose-44b.workers.dev (Cloudflare Pages)
+- **Código:** https://github.com/Jos3l0/la-noche-es-nuestra
+- **Redeploy:** `npm run deploy`
+
 ## Correrlo
 
 ```bash

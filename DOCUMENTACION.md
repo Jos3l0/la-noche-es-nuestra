@@ -198,6 +198,14 @@ Guías recuperadas con la skill `modern-web-guidance` (`dialog`, `motion`, `acce
 - [ ] Estadísticas por categoría en la pantalla final.
 - [ ] Subir la versión de caché del SW en cada release y nota de release automática.
 
-## 11. Changelog
+## 11. Despliegue
 
+- **GitHub**: [Jos3l0/la-noche-es-nuestra](https://github.com/Jos3l0/la-noche-es-nuestra) (público, rama `main`).
+- **Cloudflare Pages** (hoy servido sobre Workers como asset estático, ver `wrangler.jsonc` con `assets.directory: ./dist`): https://la-noche-es-nuestra.jose-44b.workers.dev
+- **Redeploy**: `npm run deploy` (corre `deploy.sh`: arma `dist/` sólo con el shell — `index.html`, `css/`, `js/`, `iconos/`, `manifest`, `sw.js`, `_headers` — y ejecuta `wrangler deploy`). Los tests y la documentación no se publican.
+- `_headers` (raíz, se copia a `dist/`): `no-cache` para `/sw.js` y el manifest, `nosniff`, `Referrer-Policy` y `Permissions-Policy` restrictiva en todo el sitio. La CSP de la app sigue viajando en el `<meta>` de `index.html`.
+
+## 12. Changelog
+
+- **1.1.0** — Estética nocturna V2: brasas flotantes en canvas (`js/ambiente.js`, se apagan con `prefers-reduced-motion` y en modo discreto), medallón lunar en el inicio, cabecera de cristal fija, botones con barrido de luz, tablero glossy, carta con marco ornamental y volteo 3D, gradientes en `oklch`/`oklab`. Publicación en GitHub y Cloudflare Pages.
 - **1.0.0** — Primera versión: tablero 36 + 93 cartas + editor de cartas propias + puerta +18 + pausa/palabra clave + modo discreto + PWA offline. 24 tests unitarios y E2E con Playwright en verde.

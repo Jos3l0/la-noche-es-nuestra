@@ -8,6 +8,11 @@
     "test": "node --test tests/juego.test.mjs",
     "coverage": "node --test --experimental-test-coverage tests/juego.test.mjs",
     "start": "python3 -m http.server 4173",
-    "e2e": "node tests/e2e.mjs"
+    "e2e": "node tests/e2e.mjs",
+    "deploy": "bash deploy.sh",
+    "preview": "wrangler dev"
+  },
+  "devDependencies": {
+    "wrangler": "^4.177.0"
   }
 }
