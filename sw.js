@@ -1,7 +1,7 @@
 // Service worker de «La Noche es Nuestra»: cachea el shell para jugar offline.
 // Estrategia cache-first; las navegaciones caen a index.html cacheado.
 
-const CACHE = 'noche-v4';
+const CACHE = 'noche-v5';
 const ARCHIVOS = [
   './',
   './index.html',
@@ -19,6 +19,18 @@ const ARCHIVOS = [
   './iconos/icono-512.png',
   './iconos/icono-maskable-512.png',
   './iconos/icono-180.png',
+  './iconos/avatar-mujer.jpg',
+  './iconos/avatar-hombre.jpg',
+  './iconos/pareja-hero.jpg',
+  './iconos/foto-inicio.jpg',
+  './iconos/foto-verdad.jpg',
+  './iconos/foto-reto.jpg',
+  './iconos/foto-beso.jpg',
+  './iconos/foto-caricia.jpg',
+  './iconos/foto-charla.jpg',
+  './iconos/foto-sorpresa.jpg',
+  './iconos/foto-encuentro.jpg',
+  './iconos/foto-final.jpg',
 ];
 
 self.addEventListener('install', (evento) => {

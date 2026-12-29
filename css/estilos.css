@@ -1598,3 +1598,46 @@ html[data-discreto="true"] .casilla::after { display: none; }
 html[data-discreto="true"] .casilla::before { display: none; }
 html[data-discreto="true"] .jugador-placa.activa { box-shadow: none; border-color: var(--panel-borde); }
 html[data-discreto="true"] .jugador-relleno { background: #aab8cc; }
+
+/* ══ V5 · Fotografía real: retratos y emblemas fotográficos (Pexels) en medallones ══
+   Los SVG quedan sólo de respaldo si una foto no carga. La hero de pareja vive en el inicio. */
+
+.avatar-svg { object-fit: cover; object-position: center 18%; }
+.ficha .avatar-svg, .jugador-avatar .avatar-svg, .avatar-mini .avatar-svg, .turno-avatar .avatar-svg { object-position: center 16%; }
+
+.icono-foto {
+  object-fit: cover;
+  border-radius: 50%;
+  flex: none;
+}
+.casilla > .icono-foto {
+  width: 60%; height: 60%;
+  border: 1.5px solid color-mix(in oklab, var(--cat, var(--oro)) 60%, transparent);
+  box-shadow: 0 0 20px -6px color-mix(in oklab, var(--cat, var(--oro)) 55%, transparent), 0 6px 14px -6px rgba(0, 0, 0, .6);
+}
+.casilla.tipo-final > .icono-foto { width: 64%; height: 64%; }
+.casilla.tipo-inicio > .icono-foto { width: 60%; height: 60%; }
+
+.carta-tipo-icono .icono-foto { width: 2.1rem; height: 2.1rem; }
+.badge .icono-foto { width: 1.5rem; height: 1.5rem; }
+.leyenda-lista .icono-foto { width: 2.2rem; height: 2.2rem; margin-top: 0; }
+.propia-cab .badge .icono-foto { width: 1.5rem; height: 1.5rem; }
+
+/* Hero fotográfica de pareja en la pantalla de inicio */
+.pantalla-inicio { position: relative; }
+.pantalla-inicio::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url('../iconos/pareja-hero.jpg') center 30% / cover no-repeat;
+  opacity: .34;
+  -webkit-mask-image: linear-gradient(in oklab, #000 52%, transparent 96%);
+  mask-image: linear-gradient(in oklab, #000 52%, transparent 96%);
+  pointer-events: none;
+}
+.pantalla-inicio > * { position: relative; z-index: 1; }
+
+/* Discreto: sin hero y fotos desaturadas */
+html[data-discreto="true"] .pantalla-inicio::before { display: none; }
+html[data-discreto="true"] .icono-foto { filter: saturate(.45); }
+html[data-discreto="true"] .avatar-svg { filter: saturate(.45); }

@@ -205,8 +205,28 @@ Guías recuperadas con la skill `modern-web-guidance` (`dialog`, `motion`, `acce
 - **Redeploy**: `npm run deploy` (corre `deploy.sh`: arma `dist/` sólo con el shell — `index.html`, `css/`, `js/`, `iconos/`, `manifest`, `sw.js`, `_headers` — y ejecuta `wrangler deploy`). Los tests y la documentación no se publican.
 - `_headers` (raíz, se copia a `dist/`): `no-cache` para `/sw.js` y el manifest, `nosniff`, `Referrer-Policy` y `Permissions-Policy` restrictiva en todo el sitio. La CSP de la app sigue viajando en el `<meta>` de `index.html`.
 
-## 12. Changelog
+## 12. Créditos de fotografía
 
+Fotografías de Pexels (licencia libre, https://www.pexels.com/license), recortadas y optimizadas para el juego:
+
+| Archivo | Foto | ID Pexels |
+|---|---|---|
+| `iconos/avatar-mujer.jpg` | Retrato de mujer de pelo oscuro | 36723986 |
+| `iconos/avatar-hombre.jpg` | Retrato de hombre con barba, luz cálida/fría | 13968959 |
+| `iconos/pareja-hero.jpg` | Pareja abrazada entre velas | 2950331 |
+| `iconos/foto-inicio.jpg` | Farol de aceite vintage encendido | 36670068 |
+| `iconos/foto-verdad.jpg` | Mano sosteniendo una llave antigua | 8391462 |
+| `iconos/foto-reto.jpg` | Llama de vela en la oscuridad | 38489179 |
+| `iconos/foto-beso.jpg` | Labios rojos con cristales de azúcar | 5946314 |
+| `iconos/foto-caricia.jpg` | Pluma blanca sobre fondo negro | 20664823 |
+| `iconos/foto-charla.jpg` | Copas de champagne brindando | 30538462 |
+| `iconos/foto-sorpresa.jpg` | Máscaras venecianas doradas | 26707059 |
+| `iconos/foto-encuentro.jpg` | Manos con anillos sobre rosas rojas | 29600958 |
+| `iconos/foto-final.jpg` | Luna creciente en cielo oscuro | 35114615 |
+
+## 13. Changelog
+
+- **1.3.0** — Fotografía real en todo lo visual: retratos fotográficos de ella/él (reemplazan la ilustración SVG, que quedó de respaldo), emblemas fotográficos por categoría (farol, llave antigua, llama de vela, labios rojos, pluma, copas que brindan, máscaras venecianas, manos con anillos sobre rosas, luna creciente) y hero de pareja a la luz de las velas en el inicio. El generador de imágenes de la plataforma no tenía saldo, así que se usó fotografía de stock libre de Pexels (ver créditos abajo), recortada en cuadrados centrados en el sujeto y optimizada a JPEG liviano (~3–77 KB por pieza).
 - **1.2.0** — Premium gold: avatares ilustrados de ella/él (`avatar()` en `js/iconos.js`, retratos deco en SVG con piel, pelo, barba, aros y joyería dorada; se eligen en Preparar y reemplazan la inicial en fichas, panel de turno, carta y final), tablero con filigrana de rombos y etiquetas de categoría, íconos de categoría más elaborados, ficha que viaja casilla por casilla con estela (WAAPI), dado con volteo 3D, estallido de chispas doradas al hacer una carta, grano fotográfico y entrada animada de pantallas. Todo movimiento respeta `prefers-reduced-motion`.
 - **1.1.0** — Estética nocturna V2: brasas flotantes en canvas (`js/ambiente.js`, se apagan con `prefers-reduced-motion` y en modo discreto), medallón lunar en el inicio, cabecera de cristal fija, botones con barrido de luz, tablero glossy, carta con marco ornamental y volteo 3D, gradientes en `oklch`/`oklab`. Publicación en GitHub y Cloudflare Pages.
 - **1.0.0** — Primera versión: tablero 36 + 93 cartas + editor de cartas propias + puerta +18 + pausa/palabra clave + modo discreto + PWA offline. 24 tests unitarios y E2E con Playwright en verde.

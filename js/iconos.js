@@ -104,104 +104,48 @@ const ICONOS = {
 
 };
 
-const ORO = '#eec27d';
-const ORO_SUAVE = '#f0c98f';
-
-/** Atajo para los trazos de los avatares (mismos atributos que los íconos). */
-const trazo = (d, extra = {}) => ['path', { d, fill: 'none', stroke: ORO_SUAVE, 'stroke-width': 1.3, 'stroke-linecap': 'round', ...extra }];
-
-/**
- * Avatar ilustrado de un jugador: silueta busto en línea dorada estilo deco.
- * 'mujer': pelo ondulado con rodete, aros, labios rosados y collar de perlas doradas.
- * 'hombre': corte corto, barba marcada, camisa abierta y cadena dorada.
- */
-const AVATARES = {
-  mujer: [
-    ['path', {
-      d: 'M32 4.5C18.5 4.5 11.5 15 12.5 27.5C13.2 36 10.5 43 7.5 49C12 47.5 15 49 16.5 53H47.5C49 49 52 47.5 56.5 49C53.5 43 50.8 36 51.5 27.5C52.5 15 45.5 4.5 32 4.5Z',
-      fill: '#2e1220', stroke: ORO, 'stroke-width': 1.2, 'stroke-linejoin': 'round',
-    }],
-    ['path', {
-      d: 'M27.5 34H36.5L37 44Q32 47 27 44Z',
-      fill: '#d99e73', stroke: 'none',
-    }],
-    ['path', {
-      d: 'M14 53C16 47 22 43.5 27.5 42L28 38H36L36.5 42C42 43.5 48 47 50 53Z',
-      fill: '#8c1d44', stroke: ORO, 'stroke-width': 1.2, 'stroke-linejoin': 'round',
-    }],
-    ['path', {
-      d: 'M32 12C39.5 12 43.5 17.5 43.5 25C43.5 31.5 40 37 36.5 39.5C34 41.3 30 41.3 27.5 39.5C24 37 20.5 31.5 20.5 25C20.5 17.5 24.5 12 32 12Z',
-      fill: '#eebd97', stroke: '#8a5638', 'stroke-width': 1, 'stroke-linejoin': 'round',
-    }],
-    ['path', {
-      d: 'M20.5 24C20 14.5 25 9.5 32.5 9.8C40.5 10 44 15.5 43.6 24.5C41.5 18 37.5 15 32 15.2C26 15.4 22 18.5 20.5 24Z',
-      fill: '#2e1220', stroke: 'none',
-    }],
-    ['path', { d: 'M20.8 25C19.5 31 20.5 37 23 41L25.5 39.5C23.8 35 23.3 30 24 25.5Z', fill: '#2e1220', stroke: 'none' }],
-    ['path', { d: 'M43.2 25C44.5 31 43.5 37 41 41L38.5 39.5C40.2 35 40.7 30 40 25.5Z', fill: '#2e1220', stroke: 'none' }],
-    ['circle', { cx: 25.5, cy: 32, r: 2.4, fill: '#e56b8a', stroke: 'none', opacity: '.35' }],
-    ['circle', { cx: 38.5, cy: 32, r: 2.4, fill: '#e56b8a', stroke: 'none', opacity: '.35' }],
-    trazo('M24.8 24Q27.2 22.8 29.6 24', { stroke: '#3a2118', 'stroke-width': 1.3 }),
-    trazo('M34.4 24Q36.8 22.8 39.2 24', { stroke: '#3a2118', 'stroke-width': 1.3 }),
-    trazo('M25.2 27Q27.2 28.6 29.2 27', { stroke: '#3a2118', 'stroke-width': 1.2 }),
-    trazo('M34.8 27Q36.8 28.6 38.8 27', { stroke: '#3a2118', 'stroke-width': 1.2 }),
-    trazo('M32 28L31.2 31.5Q32 32.3 33 31.8', { stroke: '#b07a52', 'stroke-width': 1 }),
-    ['path', { d: 'M28 35Q32 37.8 36 35Q32 36.4 28 35Z', fill: '#c93a5e', stroke: 'none' }],
-    trazo('M29.5 35.6Q32 37.2 34.5 35.6', { stroke: '#e56b8a', 'stroke-width': 1 }),
-    trazo('M20.8 29v5.5', { stroke: ORO, 'stroke-width': 1.2 }),
-    ['circle', { cx: 20.8, cy: 36.3, r: 1.6, fill: ORO, stroke: '#7a4d16', 'stroke-width': .6 }],
-    trazo('M43.2 29v5.5', { stroke: ORO, 'stroke-width': 1.2 }),
-    ['circle', { cx: 43.2, cy: 36.3, r: 1.6, fill: ORO, stroke: '#7a4d16', 'stroke-width': .6 }],
-    trazo('M27 44.5Q32 49.5 37 44.5', { stroke: ORO, 'stroke-width': 2.2, 'stroke-dasharray': '0.1 3.2' }),
-    ['circle', { cx: 32, cy: 49.4, r: 1.7, fill: ORO, stroke: 'none' }],
-    trazo('M20 53Q32 59 44 53', { stroke: ORO, 'stroke-width': 1.3, opacity: '.9' }),
-    ['circle', { cx: 27, cy: 56.5, r: .8, fill: ORO, stroke: 'none', opacity: '.8' }],
-    ['circle', { cx: 37, cy: 56.5, r: .8, fill: ORO, stroke: 'none', opacity: '.8' }],
-  ],
-  hombre: [
-    ['path', {
-      d: 'M12 53C14 47 20.5 43.5 27.5 42L28 38H36L36.5 42C43.5 43.5 50 47 52 53Z',
-      fill: '#22304f', stroke: ORO, 'stroke-width': 1.2, 'stroke-linejoin': 'round',
-    }],
-    ['path', { d: 'M28 34H36L36.5 44.5Q32 47 27.5 44.5Z', fill: '#c68a5c', stroke: 'none' }],
-    ['path', {
-      d: 'M32 11.5C39.5 11.5 43.8 17 43.8 24.5C43.8 30.5 40.5 36.5 36.8 39.4C34.2 41.4 29.8 41.4 27.2 39.4C23.5 36.5 20.2 30.5 20.2 24.5C20.2 17 24.5 11.5 32 11.5Z',
-      fill: '#dda878', stroke: '#7c4a2d', 'stroke-width': 1, 'stroke-linejoin': 'round',
-    }],
-    ['path', {
-      d: 'M23 30C25 37 28.5 40.5 32 40.8C35.5 40.5 39 37 41 30C40 34.5 37.5 36.8 34 37.3H30C26.5 36.8 24 34.5 23 30Z',
-      fill: '#241611', stroke: 'none', opacity: '.92',
-    }],
-    ['path', {
-      d: 'M20.2 23C20 13.5 24.8 9 32.5 9.2C40.5 9.4 44 14 43.8 23C42 17 38.5 14.8 32 15C25.5 15.2 21.8 17.8 20.2 23Z',
-      fill: '#17100d', stroke: ORO, 'stroke-width': .7, 'stroke-linejoin': 'round',
-    }],
-    ['path', { d: 'M20.4 22.5h2.6l-.6 8.5-2.2-1Z', fill: '#17100d', stroke: 'none' }],
-    ['path', { d: 'M43.6 22.5h-2.6l.6 8.5 2.2-1Z', fill: '#17100d', stroke: 'none' }],
-    trazo('M24.6 25.2L29.6 24.6', { stroke: '#241611', 'stroke-width': 1.8 }),
-    trazo('M34.4 24.6L39.4 25.2', { stroke: '#241611', 'stroke-width': 1.8 }),
-    ['circle', { cx: 27.2, cy: 28.2, r: 1, fill: '#241611', stroke: 'none' }],
-    ['circle', { cx: 36.8, cy: 28.2, r: 1, fill: '#241611', stroke: 'none' }],
-    trazo('M25.4 28.4Q27.2 27.2 29 28.4', { stroke: '#241611', 'stroke-width': 1.1 }),
-    trazo('M35 28.4Q36.8 27.2 38.6 28.4', { stroke: '#241611', 'stroke-width': 1.1 }),
-    trazo('M32 27.5L31.3 31Q32.2 31.8 33.2 31.3', { stroke: '#a06a42', 'stroke-width': 1 }),
-    trazo('M29 34.2Q32 35.6 35 34.2', { stroke: '#e8b48c', 'stroke-width': 1.2 }),
-    ['path', { d: 'M29.8 45.5L32 50.5 34.2 45.5Z', fill: '#c68a5c', stroke: 'none' }],
-    trazo('M26.8 43.8L32 51.5 37.2 43.8', { stroke: '#cfd6e4', 'stroke-width': 1.4, 'stroke-linejoin': 'round' }),
-    trazo('M28.5 46Q32 51 35.5 46', { stroke: ORO, 'stroke-width': 2.2, 'stroke-dasharray': '0.1 2.8' }),
-    trazo('M19 50Q24 47.5 28 47', { stroke: ORO, 'stroke-width': 1, opacity: '.55' }),
-    trazo('M45 50Q40 47.5 36 47', { stroke: ORO, 'stroke-width': 1, opacity: '.55' }),
-  ],
+// Fotografía real (Pexels, licencia libre) para emblemas de categoría y avatares.
+// Si una imagen no carga, icono()/avatar() caen a la versión SVG de respaldo.
+const FOTOS_CATEGORIA = {
+  inicio: 'iconos/foto-inicio.jpg',
+  verdad: 'iconos/foto-verdad.jpg',
+  reto: 'iconos/foto-reto.jpg',
+  beso: 'iconos/foto-beso.jpg',
+  caricia: 'iconos/foto-caricia.jpg',
+  charla: 'iconos/foto-charla.jpg',
+  sorpresa: 'iconos/foto-sorpresa.jpg',
+  encuentro: 'iconos/foto-encuentro.jpg',
+  final: 'iconos/foto-final.jpg',
 };
 
-/** SVG del avatar ilustrado ('mujer' | 'hombre'); cualquier otro valor cae en 'mujer'. */
+const FOTOS_AVATAR = {
+  mujer: 'iconos/avatar-mujer.jpg',
+  hombre: 'iconos/avatar-hombre.jpg',
+};
+
+/** Avatar fotográfico de un jugador ('mujer' | 'hombre'); con respaldo SVG si la foto no carga. */
 export function avatar(genero, clase = '') {
+  const archivo = FOTOS_AVATAR[genero] || FOTOS_AVATAR.mujer;
+  const img = document.createElement('img');
+  img.src = archivo;
+  img.alt = '';
+  img.setAttribute('aria-hidden', 'true');
+  img.className = `avatar-svg ${clase}`.trim();
+  img.loading = 'lazy';
+  img.decoding = 'async';
+  img.addEventListener('error', () => {
+    img.replaceWith(avatarSvg(genero, clase));
+  }, { once: true });
+  return img;
+}
+
+function avatarSvg(genero, clase = '') {
   const svg = document.createElementNS(NS, 'svg');
   svg.setAttribute('viewBox', '0 0 64 64');
   svg.setAttribute('class', `avatar-svg ${clase}`.trim());
   svg.setAttribute('aria-hidden', 'true');
   svg.setAttribute('focusable', 'false');
-  for (const [etiqueta, atributos] of (AVATARES[genero] || AVATARES.mujer)) {
+  for (const [etiqueta, atributos] of (AVATARES_SVG[genero] || AVATARES_SVG.mujer)) {
     const nodo = document.createElementNS(NS, etiqueta);
     for (const [clave, valor] of Object.entries(atributos)) nodo.setAttribute(clave, String(valor));
     svg.append(nodo);
@@ -209,7 +153,56 @@ export function avatar(genero, clase = '') {
   return svg;
 }
 
+const ORO = '#eec27d';
+const ORO_SUAVE = '#f0c98f';
+const trazo = (d, extra = {}) => ['path', { d, fill: 'none', stroke: ORO_SUAVE, 'stroke-width': 1.3, 'stroke-linecap': 'round', ...extra }];
+
+/** Respaldo vectorial de los avatares (sólo si la fotografía no carga). */
+const AVATARES_SVG = {
+  mujer: [
+    ['circle', { cx: 32, cy: 9.5, r: 4.2, fill: '#3a1128', stroke: ORO, 'stroke-width': 1.4 }],
+    ['path', {
+      d: 'M32 11C39.5 11 44.5 16.5 44.5 24.5C44.5 29.5 42.8 33.5 40 36.8C38.6 38.4 37.6 40.4 37.2 42.6C42 44.4 47.5 47.6 50.6 52.6C52 55 51.4 58.5 49.5 60H14.5C12.6 58.5 12 55 13.4 52.6C16.5 47.6 22 44.4 26.8 42.6C26.4 40.4 25.4 38.4 24 36.8C21.2 33.5 19.5 29.5 19.5 24.5C19.5 16.5 24.5 11 32 11Z',
+      fill: '#3a1128', stroke: ORO, 'stroke-width': 1.5, 'stroke-linejoin': 'round',
+    }],
+    trazo('M21 22C21.5 14.5 26.5 10 33 10.5C40.5 11 44 16.5 43.8 23.5', { opacity: '.85' }),
+    trazo('M28.2 33.2Q32 35.8 35.8 33.2Q32 34.6 28.2 33.2Z', { stroke: 'none', fill: '#e56b8a' }),
+  ],
+  hombre: [
+    ['path', {
+      d: 'M32 10.5C39.5 10.5 44 15.5 44 23C44 26 43.4 28.6 42.3 31C41 34.6 38.4 37.8 36.2 39.6V44.5C41.5 46.2 47.5 49.6 50.4 54.4C51.7 56.7 51 59.6 48.8 60.5H15.2C13 59.6 12.3 56.7 13.6 54.4C16.5 49.6 22.5 46.2 27.8 44.5V39.6C25.6 37.8 23 34.6 21.7 31C20.6 28.6 20 26 20 23C20 15.5 24.5 10.5 32 10.5Z',
+      fill: '#131a2c', stroke: ORO, 'stroke-width': 1.5, 'stroke-linejoin': 'round',
+    }],
+    trazo('M25 34.5Q32 40.5 39 34.5', { opacity: '.75' }),
+    trazo('M26.8 45.5L32 54L37.2 45.5', { 'stroke-linejoin': 'round' }),
+  ],
+};
+
 export function icono(nombre, clase = '') {
+  // Las categorías del tablero usan fotografía real; si no carga, se dibuja el SVG de respaldo.
+  if (FOTOS_CATEGORIA[nombre]) {
+    const img = document.createElement('img');
+    img.src = FOTOS_CATEGORIA[nombre];
+    img.alt = '';
+    img.setAttribute('aria-hidden', 'true');
+    img.className = `icono icono-foto ${clase}`.trim();
+    img.loading = 'lazy';
+    img.decoding = 'async';
+    img.addEventListener('error', () => {
+      const svg = document.createElementNS(NS, 'svg');
+      svg.setAttribute('viewBox', '0 0 24 24');
+      svg.setAttribute('class', img.className);
+      svg.setAttribute('aria-hidden', 'true');
+      svg.setAttribute('focusable', 'false');
+      for (const [etiqueta, atributos] of (ICONOS[nombre] || [])) {
+        const nodo = document.createElementNS(NS, etiqueta);
+        for (const [clave, valor] of Object.entries(atributos)) nodo.setAttribute(clave, String(valor));
+        svg.append(nodo);
+      }
+      img.replaceWith(svg);
+    }, { once: true });
+    return img;
+  }
   const svg = document.createElementNS(NS, 'svg');
   svg.setAttribute('viewBox', '0 0 24 24');
   svg.setAttribute('class', `icono ${clase}`.trim());
