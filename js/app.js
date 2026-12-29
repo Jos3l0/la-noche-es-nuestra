@@ -669,7 +669,7 @@ function llenarCarta() {
       ? 'Cuando terminen de compartirlo, toquen «Hecho» para cerrar la noche a distancia.'
       : 'Cuando terminen, toquen «Hecho» para cerrar la noche. Si prefieren cerrar ya, «Paso y cerramos».')
     : (modoRemoto
-      ? 'A distancia no se toca: se cuenta. Leela, escribila o mandala por audio o videollamada. Cuando esté compartida, «Hecho» suma chispas.'
+      ? 'A distancia no se toca: se cuenta, se manda o se imagina en voz alta — y todo eso va calentando para cuando se vean. Cuando esté compartida, «Hecho» suma chispas.'
       : 'Cuando terminen, toquen «Hecho» y suman chispas. Si algo no les copa, «Paso» y sigue el otro turno.');
 
   const reloj = $('#carta-reloj');

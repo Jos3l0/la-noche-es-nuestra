@@ -419,3 +419,16 @@ test('el mazo a distancia tiene cartas de todos los tipos y niveles, sin repetid
   assert.equal(partida.fase, 'terminada');
   assert.ok(partida.usadas.every((id) => id.startsWith('rem-') || CARTAS_REMOTAS.some((c) => c.id === id)));
 });
+
+test('el mazo remoto no pide nada físicamente imposible: todo se escribe, manda o cuenta', () => {
+  // Nada de cuerpo presente: a distancia no se puede dar un beso, abrazar ni tocar.
+  const imposibles = ['besá a', 'dale un beso', 'un abrazo', 'tomados de la mano', 'masaje', 'acariciá a', 'tocá a tu pareja', 'bailen juntos'];
+  const medioRemoto = /(escrib|mand|conta|describ|audio|foto|video|cámara|camara|grab|mensaje|narr|imagin|plane|armá|cuent|propon|brind|miren|mírense|orden)/i;
+  for (const carta of CARTAS_REMOTAS) {
+    const texto = carta.texto.toLowerCase();
+    for (const frase of imposibles) {
+      assert.ok(!texto.includes(frase), `${carta.id} pide algo imposible a distancia: «${frase}»`);
+    }
+    assert.ok(medioRemoto.test(carta.texto), `${carta.id} no nombra un medio remoto (mensaje/audio/foto/video)`);
+  }
+});
