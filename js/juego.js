@@ -2,9 +2,9 @@
 // Sin DOM, sin almacenamiento y sin efectos secundarios: todo entra y sale por parámetros.
 // Esto permite probarla con `node --test` y reutilizarla si algún día se empaqueta como app.
 
-import { CATEGORIAS, CARTAS, NIVELES, TABLERO } from './datos.js';
+import { CATEGORIAS, CARTAS, CARTAS_REMOTAS, NIVELES, TABLERO } from './datos.js';
 
-export { CATEGORIAS, CARTAS, NIVELES, TABLERO };
+export { CATEGORIAS, CARTAS, CARTAS_REMOTAS, NIVELES, TABLERO };
 
 export const CASILLAS = TABLERO.length; // 36
 export const META = CASILLAS - 1;       // 35

@@ -182,3 +182,78 @@ export const CARTAS = [
   c('fin-3-01', 'final', 3, 'La noche es de ustedes. Una ducha o un baño juntos, luces bajas y sin apuro. El resto lo escriben ustedes.'),
   c('fin-3-02', 'final', 3, 'Apaguen el celular, la luz y el reloj. Lo que sigue no se juega: se vive. Si quieren, mañana cuentan cómo salió.'),
 ];
+
+// ── Mazo a distancia (52 cartas) ──────────────────────────────────────────
+// En remoto no hay cuerpo presente: todo se cuenta, se escribe o se manda por
+// audio, mensaje o videollamada. Preguntas profundas, confesiones, deseos
+// narrados y desafíos que se cumplen desde lejos. Sugerente, nunca gráfico.
+export const CARTAS_REMOTAS = [
+  // Confesión (verdad): preguntas profundas e íntimas
+  c('rem-ver-1-01', 'verdad', 1, 'Contale por mensaje lo primero que vas a hacer cuando se vean. Con lujo de detalle, sin apuro.'),
+  c('rem-ver-1-02', 'verdad', 1, '¿Qué fue lo último que soñaste con tu pareja? Mandalo como audio, como si lo recordaras ahora mismo.'),
+  c('rem-ver-1-03', 'verdad', 1, 'Nombrá un momento compartido que todavía te da vueltas. Contalo en tres mensajes cortos, uno por minuto.'),
+  c('rem-ver-2-01', 'verdad', 2, 'Confesá un deseo que nunca te animaste a decir en voz alta. Escrito está permitido; que retumbe.'),
+  c('rem-ver-2-02', 'verdad', 2, '¿Qué es lo que más extrañás del cuerpo de tu pareja? Respondé con una frase que no puedas decir sin sonreír.'),
+  c('rem-ver-2-03', 'verdad', 2, 'Contale algo que te gustaría probar y nunca propusiste. Termina en pregunta: tu pareja decide si va.'),
+  c('rem-ver-3-01', 'verdad', 3, 'Describile, en un audio de un minuto, exactamente cómo sería su próximo encuentro. Sin saltarte la parte que más te gusta imaginar.'),
+  c('rem-ver-3-02', 'verdad', 3, '¿Qué fantasía compartida te da más vueltas últimamente? Contala en primera persona, como si ya hubiera pasado.'),
+  c('rem-ver-3-03', 'verdad', 3, 'Confesá la cosa más íntima que todavía no le contaste a nadie. Primero pensala; después escribila entera.'),
+
+  // Desafío (reto): se cumple enviando, grabando o contando
+  c('rem-ret-1-01', 'reto', 1, 'Mandale un audio de veinte segundos diciendo su nombre como te gusta escucharlo. Después esperá su respuesta.'),
+  c('rem-ret-1-02', 'reto', 1, 'Escribile un halago tan específico que tenga que releerlo dos veces para creértelo.'),
+  c('rem-ret-1-03', 'reto', 1, 'Foto de algo que estés usando ahora y que le guste. Sólo eso, sin contexto. Que adivine para qué es.', 60),
+  c('rem-ret-2-01', 'reto', 2, 'Grabá un audio contando qué prenda tuya querés que te saque la próxima vez que se vean. Mordé las palabras lo menos posible.'),
+  c('rem-ret-2-02', 'reto', 2, 'Turno de audios: cada uno describe, en treinta segundos, el último beso que se dieron. El otro califica del 1 al 10.', 30),
+  c('rem-ret-2-03', 'reto', 2, 'Mandale una foto acordada —ropa, un detalle, un lugar tuyo— y esperá su reacción antes de seguir. En remoto, la espera también es parte del juego.'),
+  c('rem-ret-3-01', 'reto', 3, 'Videollamada de tres minutos con una sola regla: se miran y se dicen, sin tocarse, lo primero que harían si estuvieran en el mismo cuarto.', 180),
+  c('rem-ret-3-02', 'reto', 3, 'Escribile una escena breve y subida de tono en segunda persona («vos estás…, yo estoy…») y cortala justo antes de lo mejor. Que la imagine.'),
+  c('rem-ret-3-03', 'reto', 3, 'Cada uno elige una prenda para el próximo encuentro y manda la foto. La otra persona decide cuándo se usa… y cuándo no se usa.'),
+
+  // Beso: el beso se narra, se graba o se imagina entre los dos
+  c('rem-bes-1-01', 'beso', 1, 'Mandale el sonido de un beso por audio, bien cerca del micrófono. Silencio antes, como si viniera de verdad.'),
+  c('rem-bes-1-02', 'beso', 1, 'Escribile dónde te gustaría que te diera un beso ahora mismo. Una frase alcanza; que sea precisa.'),
+  c('rem-bes-2-01', 'beso', 2, 'Contale por mensaje, lento, cómo sería ese beso que están imaginando: dónde, cómo empieza y cómo termina.'),
+  c('rem-bes-2-02', 'beso', 2, 'Audio de treinta segundos: contale al oído del teléfono cómo le darías el beso que más vueltas te da.', 30),
+  c('rem-bes-3-01', 'beso', 3, 'Escribile un beso narrado en presente, con todo el detalle que se anime tu imaginación. Sin cortar la escena: que la termine de imaginar tu pareja.'),
+  c('rem-bes-3-02', 'beso', 3, 'Videollamada: mírense en silencio diez segundos imaginando que se besan. Después, cada uno dice qué sintió.', 10),
+
+  // Caricia: caricias con palabras, mapas hablados y manos imaginadas
+  c('rem-car-1-01', 'caricia', 1, 'Describile por mensaje dónde te gustaría que te acaricie ahora. Empezá por lo suave.'),
+  c('rem-car-1-02', 'caricia', 1, 'Mandale un audio acariciando con la voz: lento, bajo, como si estuvieras a su lado.'),
+  c('rem-car-2-01', 'caricia', 2, 'Contale, con lujo de detalle, el recorrido de una mano sobre su cuerpo: dónde empieza, dónde se demora, dónde se apura.'),
+  c('rem-car-2-02', 'caricia', 2, 'Cada uno describe con palabras la caricia que más extraña. El otro lo repite en voz alta imaginando que la siente.'),
+  c('rem-car-3-01', 'caricia', 3, 'Audio de un minuto guiando con la voz dónde querés que te toquen la próxima vez que se vean. Como un mapa hablado.', 60),
+  c('rem-car-3-02', 'caricia', 3, 'Escribile qué harían tus manos si pudieran estar ahí ahora. Sin censurar la primera idea que se te ocurra.'),
+
+  // Brindis (charla): conversación profunda a cualquier hora
+  c('rem-cha-1-01', 'charla', 1, '¿Cuál es nuestro recuerdo favorito para volver a contar? Que lo cuente uno y el otro agregue lo que faltó.'),
+  c('rem-cha-1-02', 'charla', 1, 'Pregunta de a dos: ¿qué cambiarían de su última salida y qué repetirían palabra por palabra?'),
+  c('rem-cha-1-03', 'charla', 1, 'Contale un plan mínimo para cuando se vean: lugar, hora y la primera cosa que van a hacer. El otro lo confirma o le sube el tono.'),
+  c('rem-cha-2-01', 'charla', 2, 'Juego de preguntas rápidas por mensaje: ¿dónde fue tu lugar favorito para besarnos? ¿Y cuál es el que todavía no probaron?'),
+  c('rem-cha-2-02', 'charla', 2, 'Cada uno cuenta una fantasía de viaje de a dos, sin nombrarla todavía. El otro adivina dónde sería.'),
+  c('rem-cha-3-01', 'charla', 3, 'Hablen de lo que nunca se dijeron de su última noche juntos: lo que más les gustó y lo que se quedaron con ganas de repetir.'),
+  c('rem-cha-3-02', 'charla', 3, 'Cuéntense, en turnos de audio, cómo fue su primera noche solos. Como si fuera hoy.'),
+
+  // Sorpresa: gestos que viajan por el teléfono
+  c('rem-sor-1-01', 'sorpresa', 1, 'Mandale ahora un mensaje sorpresa: una sola frase que lo agarre desprevenido. Nada de contexto.'),
+  c('rem-sor-1-02', 'sorpresa', 1, 'Elegí una canción y mandásela con «esto suena a vos». Nada más, sin explicar.'),
+  c('rem-sor-1-03', 'sorpresa', 1, 'Foto sorpresa de algo lindo que tengas a mano ahora —un detalle, un rincón, un objeto de ustedes—. Sin texto.'),
+  c('rem-sor-2-01', 'sorpresa', 2, 'Sorpresa por audio: grabá quince segundos con tu mejor voz de «vení» y mandalo sin avisar.', 15),
+  c('rem-sor-2-02', 'sorpresa', 2, 'Le toca decidir a tu pareja: que te pida una condición para la próxima carta —tono, detalle o espera—. Se cumple y se comparte.'),
+  c('rem-sor-3-01', 'sorpresa', 3, 'Sorpresa íntima acordada: cada uno elige una foto para enviarse cuando estén los dos solos en la llamada. Primero se confirma; después se manda.'),
+  c('rem-sor-3-02', 'sorpresa', 3, 'Grabá un audio contando un secreto que todavía no le dijiste. Mandalo y esperá, sin escribir nada más hasta su respuesta.'),
+
+  // Encuentro: cuando coinciden en la casilla, la cercanía es por pantalla
+  c('rem-enc-1-01', 'encuentro', 1, 'Coincidieron a distancia: choquen las copas con lo que tengan a mano y digan «este brindis es por esto que inventamos».'),
+  c('rem-enc-1-02', 'encuentro', 1, 'Videollamada de un minuto sin hablar: se miran, se sonríen y cada uno hace el gesto que más le gusta del otro.', 60),
+  c('rem-enc-2-01', 'encuentro', 2, 'Encuentro de voces: cada uno manda un audio diciendo el apodo que más le gusta escuchar. El otro lo repite en voz alta.'),
+  c('rem-enc-2-02', 'encuentro', 2, 'Dos minutos de cámara en silencio, como si estuvieran en el mismo cuarto. Si alguno se ríe, pierde y propone la próxima pregunta.'),
+  c('rem-enc-3-01', 'encuentro', 3, 'Encuentro íntimo por videollamada: luces bajas, cámara cerca y diez minutos para contarse lo primero que harían al verse.', 600),
+  c('rem-enc-3-02', 'encuentro', 3, 'Cada uno describe en voz alta el lugar exacto donde quisiera encontrarse la próxima vez. El otro elige entre las dos propuestas… y la cumplen.'),
+
+  // Cierre a distancia
+  c('rem-fin-1-01', 'final', 1, 'Cierre a distancia: cada uno dice una cosa que se lleva de esta noche y apagan el teléfono mirándose por videollamada.'),
+  c('rem-fin-2-01', 'final', 2, 'Planeen, por mensaje, el primer minuto del próximo encuentro. Detalle por detalle, hasta dormirse.'),
+  c('rem-fin-3-01', 'final', 3, 'La noche es de ustedes, cada uno en su cama y en la misma videollamada. El último que se duerme apaga la cámara.'),
+];

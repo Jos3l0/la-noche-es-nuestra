@@ -7,7 +7,7 @@ import {
   terminarNoche, normalizarPropia, cerrarNoche, esPartidaValida, normalizarAvatar,
   TIPOS_PROPIOS, TEXTO_MAX,
 } from '../js/juego.js';
-import { CARTAS, CATEGORIAS, NIVELES } from '../js/datos.js';
+import { CARTAS, CARTAS_REMOTAS, CATEGORIAS, NIVELES } from '../js/datos.js';
 
 // Generador determinista (mulberry32) para pruebas de integración.
 function azar(fija) {
@@ -396,4 +396,26 @@ test('los avatares se normalizan (mujer/hombre) y las partidas viejas siguen sie
   const conAvatares = crearPartida({ nombres: ['A', 'B'], avatares: ['hombre', 'mujer'] }, azar(5));
   const tirada = aplicarTirada({ ...conAvatares, tokens: [10, 3] }, 2, CARTAS, azar(6));
   assert.deepEqual(tirada.avatares, ['hombre', 'mujer']);
+});
+
+test('el mazo a distancia tiene cartas de todos los tipos y niveles, sin repetidos y jugables de lejos', () => {
+  assert.ok(CARTAS_REMOTAS.length >= 48, `mazo remoto completo (${CARTAS_REMOTAS.length} cartas)`);
+  assert.equal(new Set(CARTAS_REMOTAS.map((c) => c.id)).size, CARTAS_REMOTAS.length, 'ids únicos');
+  for (const tipo of Object.keys(CATEGORIAS)) {
+    const delTipo = CARTAS_REMOTAS.filter((c) => c.tipo === tipo);
+    assert.ok(delTipo.length >= 3, `${tipo}: al menos 3 cartas remotas`);
+    for (const nivel of [1, 2, 3]) {
+      assert.ok(delTipo.some((c) => c.nivel === nivel), `${tipo} nivel ${nivel} presente en el mazo remoto`);
+    }
+    assert.ok(delTipo.every((c) => typeof c.texto === 'string' && c.texto.trim().length >= 20), `${tipo}: textos reales`);
+  }
+  // Una noche completa con el mazo remoto llega al final sin romperse.
+  const r = azar(1234);
+  let partida = crearPartida({ nombres: ['Ana', 'Leo'], nivelMax: 3 }, r);
+  for (let paso = 0; paso < 800 && partida.fase !== 'terminada'; paso++) {
+    if (partida.fase === 'turno') partida = aplicarTirada(partida, tirarDado(r), CARTAS_REMOTAS, r);
+    else partida = resolverCarta(partida, r() < 0.8);
+  }
+  assert.equal(partida.fase, 'terminada');
+  assert.ok(partida.usadas.every((id) => id.startsWith('rem-') || CARTAS_REMOTAS.some((c) => c.id === id)));
 });

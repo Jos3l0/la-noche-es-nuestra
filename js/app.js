@@ -2,7 +2,7 @@
 // Toda la lógica de reglas vive en juego.js; acá sólo se orquesta la interfaz.
 
 import {
-  CATEGORIAS, NIVELES, TABLERO, META, CARTAS, TEXTO_MAX,
+  CATEGORIAS, NIVELES, TABLERO, META, CARTAS, CARTAS_REMOTAS, TEXTO_MAX,
   tirarDado, nivelEfectivo, cartasActivas, crearPartida, aplicarTirada,
   resolverCarta, terminarNoche, normalizarPropia, cerrarNoche, esPartidaValida, normalizarAvatar,
 } from './juego.js';
@@ -288,7 +288,9 @@ function construirNiveles() {
 
 // ── Juego ────────────────────────────────────────────────────────────────
 function mazoDeLaNoche() {
-  return cartasActivas(CARTAS, propias, soloPropias);
+  // A distancia las cartas son otras: preguntas profundas, confesiones y
+  // acciones que se cumplen por mensaje, audio o videollamada (sin contacto físico).
+  return cartasActivas(modoRemoto ? CARTAS_REMOTAS : CARTAS, propias, soloPropias);
 }
 
 /** Placas de ambos jugadores (avatar, nombre y avance) con el turno resaltado en dorado. */
@@ -648,8 +650,12 @@ function llenarCarta() {
     : `Hecho · +${ganancia} ${chispas}`;
   $('#btn-paso').textContent = partida.fase === 'final' ? 'Paso y cerramos' : 'Paso';
   $('#carta-pista').textContent = partida.fase === 'final'
-    ? 'Cuando terminen, toquen «Hecho» para cerrar la noche. Si prefieren cerrar ya, «Paso y cerramos».'
-    : 'Cuando terminen, toquen «Hecho» y suman chispas. Si algo no les copa, «Paso» y sigue el otro turno.';
+    ? (modoRemoto
+      ? 'Cuando terminen de compartirlo, toquen «Hecho» para cerrar la noche a distancia.'
+      : 'Cuando terminen, toquen «Hecho» para cerrar la noche. Si prefieren cerrar ya, «Paso y cerramos».')
+    : (modoRemoto
+      ? 'A distancia no se toca: se cuenta. Leela, escribila o mandala por audio o videollamada. Cuando esté compartida, «Hecho» suma chispas.'
+      : 'Cuando terminen, toquen «Hecho» y suman chispas. Si algo no les copa, «Paso» y sigue el otro turno.');
 
   const reloj = $('#carta-reloj');
   if (c.segundos) {
