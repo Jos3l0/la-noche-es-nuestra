@@ -211,8 +211,8 @@ Fotografías de Pexels (licencia libre, https://www.pexels.com/license), recorta
 
 | Archivo | Foto | ID Pexels |
 |---|---|---|
-| `iconos/avatar-mujer.jpg` | Retrato de mujer de pelo oscuro | 36723986 |
-| `iconos/avatar-hombre.jpg` | Retrato de hombre con barba, luz cálida/fría | 13968959 |
+| `iconos/avatar-mujer.jpg` | Mujer con encaje negro sobre fondo bordeos | 34435265 |
+| `iconos/avatar-hombre.jpg` | Hombre con camisa abierta, luz de estudio | 12567504 |
 | `iconos/pareja-hero.jpg` | Pareja abrazada entre velas | 2950331 |
 | `iconos/foto-inicio.jpg` | Farol de aceite vintage encendido | 36670068 |
 | `iconos/foto-verdad.jpg` | Mano sosteniendo una llave antigua | 8391462 |
@@ -226,6 +226,7 @@ Fotografías de Pexels (licencia libre, https://www.pexels.com/license), recorta
 
 ## 13. Changelog
 
+- **1.3.1** — Avatares fotográficos más sensuales (ella de encaje negro sobre bordeos; él con la camisa abierta) y avatar por defecto invertido (jugador 1 = Él, jugador 2 = Ella) para que las partidas guardadas sin elección se vean correctas. Las placas de jugador alternan el avatar con un toque.
 - **1.3.0** — Fotografía real en todo lo visual: retratos fotográficos de ella/él (reemplazan la ilustración SVG, que quedó de respaldo), emblemas fotográficos por categoría (farol, llave antigua, llama de vela, labios rojos, pluma, copas que brindan, máscaras venecianas, manos con anillos sobre rosas, luna creciente) y hero de pareja a la luz de las velas en el inicio. El generador de imágenes de la plataforma no tenía saldo, así que se usó fotografía de stock libre de Pexels (ver créditos abajo), recortada en cuadrados centrados en el sujeto y optimizada a JPEG liviano (~3–77 KB por pieza).
 - **1.2.0** — Premium gold: avatares ilustrados de ella/él (`avatar()` en `js/iconos.js`, retratos deco en SVG con piel, pelo, barba, aros y joyería dorada; se eligen en Preparar y reemplazan la inicial en fichas, panel de turno, carta y final), tablero con filigrana de rombos y etiquetas de categoría, íconos de categoría más elaborados, ficha que viaja casilla por casilla con estela (WAAPI), dado con volteo 3D, estallido de chispas doradas al hacer una carta, grano fotográfico y entrada animada de pantallas. Todo movimiento respeta `prefers-reduced-motion`.
 - **1.1.0** — Estética nocturna V2: brasas flotantes en canvas (`js/ambiente.js`, se apagan con `prefers-reduced-motion` y en modo discreto), medallón lunar en el inicio, cabecera de cristal fija, botones con barrido de luz, tablero glossy, carta con marco ornamental y volteo 3D, gradientes en `oklch`/`oklab`. Publicación en GitHub y Cloudflare Pages.

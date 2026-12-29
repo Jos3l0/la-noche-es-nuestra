@@ -103,9 +103,9 @@ export function elegirCarta({ tipo, techo, cartas, usadas = [], rng = Math.rando
 
 const AVATARES = new Set(['mujer', 'hombre']);
 
-/** Avatar ilustrado de un jugador: 'mujer' u 'hombre' (por defecto, mujer para el 1.º y hombre para el 2.º). */
+/** Avatar fotográfico de un jugador: 'mujer' u 'hombre' (por defecto, hombre para el 1.º y mujer para el 2.º). */
 export function normalizarAvatar(valor, indice) {
-  return AVATARES.has(valor) ? valor : (indice === 1 ? 'hombre' : 'mujer');
+  return AVATARES.has(valor) ? valor : (indice === 0 ? 'hombre' : 'mujer');
 }
 
 /** Crea una partida nueva con los datos de la pareja. */

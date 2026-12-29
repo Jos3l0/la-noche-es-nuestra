@@ -382,10 +382,10 @@ test('con un solo mazo de cartas propias la noche también funciona', () => {
 });
 
 test('los avatares se normalizan (mujer/hombre) y las partidas viejas siguen siendo válidas', () => {
-  assert.deepEqual(crearPartida({ nombres: ['A', 'B'] }, () => 0.1).avatares, ['mujer', 'hombre']);
+  assert.deepEqual(crearPartida({ nombres: ['A', 'B'] }, () => 0.1).avatares, ['hombre', 'mujer']);
   assert.deepEqual(
-    crearPartida({ nombres: ['A', 'B'], avatares: ['hombre', 'cualquier-cosa'] }, () => 0.1).avatares,
-    ['hombre', 'hombre'],
+    crearPartida({ nombres: ['A', 'B'], avatares: ['mujer', 'cualquier-cosa'] }, () => 0.1).avatares,
+    ['mujer', 'mujer'],
   );
   assert.equal(normalizarAvatar('mujer', 1), 'mujer');
   const vieja = crearPartida({ nombres: ['A', 'B'] }, () => 0.1);
