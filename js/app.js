@@ -179,7 +179,15 @@ function aplicarDiscreto() {
   const d = Boolean(ajustes.discreto);
   document.documentElement.dataset.discreto = d ? 'true' : 'false';
   document.title = d ? 'Noche' : 'La Noche es Nuestra';
-  $('#marca-texto').textContent = d ? 'Noche' : 'La Noche es Nuestra';
+  const marcaTexto = $('#marca-texto');
+  marcaTexto.textContent = d ? 'Noche' : 'La Noche';
+  if (!d) {
+    // En pantallas angostas el CSS oculta el resto para que la cabecera nunca desborde.
+    const resto = document.createElement('span');
+    resto.className = 'marca-resto';
+    resto.textContent = ' es Nuestra';
+    marcaTexto.append(resto);
+  }
   $('#titulo-a').textContent = d ? 'Noche' : 'La Noche';
   const tb = $('#titulo-b');
   tb.hidden = d;

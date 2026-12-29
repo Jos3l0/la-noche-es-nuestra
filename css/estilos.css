@@ -1955,3 +1955,188 @@ html[data-discreto="true"] .avatar-svg { filter: saturate(.45); }
 .chat-msg.sistema .chat-texto { color: var(--oro-fuerte); font-style: italic; }
 .chat-msg.otra .chat-texto { color: var(--tinta); }
 .chat-msg.propia .chat-msg-cab strong { color: #2c0d10; }
+
+/* ══ V9 · Tipografía móvil legible sin zoom (Android/iOS ≤639px) ══
+   Base 17.5px y ningún rótulo por debajo de ~13px; botones y campos con
+   altura táctil cómoda (≥44px). Todo lo que era .6–.8rem se recalibra acá. */
+@media (max-width: 639px) {
+  html { font-size: 17.5px; }
+
+  body { font-size: 1rem; line-height: 1.55; }
+
+  /* Cabecera */
+  .cabecera { padding: 10px 12px 9px; gap: 6px; }
+  .marca { font-size: .96rem; gap: .45rem; }
+  .marca-icono { width: 34px; height: 34px; }
+  .btn-pausa { padding: .5rem .8rem; font-size: .88rem; gap: .35rem; }
+  .btn-icono { width: 42px; height: 42px; }
+
+  /* Textos base */
+  .sobretitulo { font-size: .8rem; letter-spacing: .18em; }
+  .bajada { font-size: 1.02rem; }
+  .bajada-grande { font-size: 1.12rem; }
+  .ayuda { font-size: .95rem; line-height: 1.5; }
+  .nota { font-size: .98rem; }
+  .aviso-edad { font-size: .95rem; line-height: 1.55; gap: .55rem; }
+  .subtitulo { font-size: 1.3rem; }
+  .titulo-seccion { font-size: clamp(1.9rem, 8.5vw, 2.5rem); }
+  .pie { font-size: .92rem; }
+  .toast { font-size: 1rem; padding: .8rem 1.15rem; }
+
+  /* Botones y controles táctiles */
+  .btn { font-size: 1rem; padding: .8rem 1.2rem; }
+  .btn-grande { font-size: 1.05rem; padding: 1rem 1.5rem; }
+  .btn-mini { font-size: .92rem; padding: .5rem .95rem; }
+  .campo label, fieldset legend { font-size: .86rem; }
+  .campo { gap: .5rem; }
+  input[type="text"], select, textarea { font-size: 1.02rem; padding: .85rem 1rem; }
+  textarea { min-height: 104px; }
+
+  /* Inicio */
+  .acciones-inicio { max-width: none; }
+  .acciones-secundarias .btn { flex: 1 1 auto; }
+  .stats { gap: 24px; }
+  .stat dd { font-size: 2rem; }
+  .stat dt { font-size: .82rem; letter-spacing: .12em; }
+
+  /* Preparar */
+  .nivel-caja { padding: 1rem 1.05rem; }
+  .nivel-nombre { font-size: 1.3rem; }
+  .nivel-resumen { font-size: .96rem; }
+
+  /* Juego */
+  .panel-turno { padding: 14px 13px 13px; }
+  .panel-turno .sobretitulo { font-size: .76rem; }
+  .nombre-turno { font-size: clamp(2rem, 9vw, 2.5rem); }
+  .bajada-turno { font-size: .96rem; }
+  .jugador-nombre { font-size: 1rem; }
+  .jugador-pos { font-size: .84rem; }
+  .jugador-relleno { min-height: 6px; }
+  .jugador-barra { height: 6px; }
+  .marcador-num { font-size: 1.5rem; }
+  .marcador-txt { font-size: .78rem; letter-spacing: .1em; }
+  .termometro-texto { font-size: .86rem; }
+  .remoto-estado { font-size: .82rem; letter-spacing: .1em; }
+  .casilla-num { font-size: .72rem; top: 4px; left: 5px; }
+  .leyenda summary { font-size: .96rem; padding: .85rem .2rem; }
+  .leyenda-lista li { font-size: .95rem; }
+
+  /* Diálogos y carta */
+  .dialogo p { font-size: 1rem; }
+  .dialogo .sobretitulo { font-size: .78rem; }
+  .dialogo .pausa-palabra { font-size: 1.3rem; }
+  .dialogo-acciones .btn { width: 100%; }
+  .carta { padding: 1.35rem 1.15rem 1.2rem; }
+  .carta-tipo { font-size: .84rem; letter-spacing: .12em; }
+  .carta-turno { font-size: .88rem; letter-spacing: .08em; }
+  .carta-texto { font-size: clamp(1.5rem, 6.6vw, 1.75rem); line-height: 1.34; }
+  .carta-pista { font-size: .95rem; line-height: 1.5; }
+  .reloj-num { font-size: 1.6rem; }
+  .lista-reglas { font-size: 1rem; }
+
+  /* Nuestras cartas / opciones */
+  .formulario-carta { padding: 1.05rem .95rem; }
+  .badge { font-size: .8rem; }
+  .propia-texto { font-size: 1.1rem; line-height: 1.45; }
+  .vacio { font-size: .98rem; }
+  .opcion { padding: 1rem .95rem; }
+  .opcion-txt strong { font-size: 1.02rem; }
+  .opcion-txt small { font-size: .92rem; line-height: 1.45; }
+  .opcion-select { flex-wrap: wrap; }
+  .opcion-select select { width: 100%; min-width: 0; font-size: .98rem; padding: .65rem 2.2rem .65rem .85rem; }
+  .switch { width: 54px; height: 32px; }
+  .switch::after { width: 24px; height: 24px; }
+  .switch:checked::after { translate: 22px 0; }
+
+  /* A distancia */
+  .remoto-tarjeta { padding: 1.05rem .95rem; gap: .9rem; }
+  .remoto-tarjeta .subtitulo { font-size: 1.35rem; }
+  .rem-codigo { font-size: clamp(2.4rem, 11vw, 3.2rem); }
+  .codigo-input { font-size: 1.25rem; letter-spacing: .22em; }
+
+  /* Chat (hoja inferior ya definida en V8) */
+  .chat-cabecera { padding: 13px 14px 11px; }
+  .chat-titulo { font-size: 1.3rem; }
+  .chat-cabecera .btn-mini { font-size: .95rem; padding: .55rem 1rem; }
+  .chat-msg { max-width: 90%; padding: .6rem .8rem; }
+  .chat-texto { font-size: 1.02rem; line-height: 1.45; }
+  .chat-msg.sistema { font-size: .9rem; line-height: 1.45; padding: .55rem .85rem; }
+  .chat-msg-cab { font-size: .9rem; margin-bottom: .25rem; }
+  .chat-msg-cab .avatar-mini { width: 28px; height: 28px; }
+  .chat-msg-cab small { font-size: .8rem; }
+  .chat-vacio { font-size: .98rem; }
+  .chat-form { padding: .6rem .7rem calc(.65rem + env(safe-area-inset-bottom)); gap: .5rem; }
+  .chat-form input { font-size: 17px; padding: .7rem .85rem; }
+  .chat-form .btn { font-size: 1rem; padding: .7rem 1.1rem; }
+}
+
+/* ══ V9b · Cabecera que nunca desborda en Android angosto (evita el zoom-out) ══
+   Si la cabecera supera el ancho del teléfono, Chrome agranda el layout y
+   achica todo. La marca se encoge con elipsis y las acciones quedan fijas. */
+@media (max-width: 639px) {
+  .cabecera {
+    gap: 6px;
+    flex-wrap: nowrap;
+  }
+  .marca {
+    flex: 1 1 auto;
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
+    font-size: .94rem;
+  }
+  .marca-icono { flex: none; width: 32px; height: 32px; }
+  .marca-texto {
+    display: block;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: clamp(.86rem, 4vw, .96rem);
+  }
+  .cabecera-acciones { flex: none; gap: 6px; }
+  .btn-pausa { padding: .45rem .65rem; font-size: .84rem; white-space: nowrap; gap: .3rem; }
+  .btn-icono { width: 40px; height: 40px; }
+  .pantalla-juego { overflow-x: clip; }
+  .casilla-num { font-size: .76rem; }
+}
+
+/* ══ V9c · Marca corta en pantallas angostas y panel de turno compacto ══
+   Con la tipografía grande, el panel crecía y tapaba el tablero. Se aprieta
+   el ritmo vertical (sin achicar textos por debajo de 13px) y la marca pasa a
+   «La Noche» en anchos chicos (el resto vuelve desde 400px). */
+@media (max-width: 399px) {
+  .marca-resto { display: none; }
+}
+
+@media (max-width: 639px) {
+  .btn-pausa > [data-icono] { display: none; }
+  .btn-pausa { padding: .5rem .8rem; }
+
+  .pantalla-juego { padding-top: 6px; gap: .5rem; }
+  .panel-turno { padding: 10px 12px 9px; }
+  .panel-turno .sobretitulo { margin-bottom: .1rem; font-size: .76rem; }
+  .turno-avatar { width: 50px; height: 50px; margin: 0 auto .1rem; }
+  .turno-avatar::after { inset: -5px; }
+  .nombre-turno { font-size: 1.85rem; line-height: 1; }
+  .bajada-turno { margin-top: .15rem; font-size: .9rem; line-height: 1.35; }
+
+  .jugadores { margin-top: .45rem; gap: .4rem; }
+  .jugador-placa { padding: .35rem .45rem; gap: .4rem; }
+  .jugador-avatar { width: 32px; height: 32px; }
+  .jugador-datos { gap: .04rem; }
+  .jugador-nombre { font-size: .96rem; }
+  .jugador-pos { font-size: .8rem; }
+  .jugador-barra { margin-top: .12rem; }
+
+  .dado-caja { margin-top: .5rem; gap: .5rem; }
+  .dado { width: 46px; height: 46px; font-size: 1.4rem; border-radius: 12px; }
+  #btn-dado { padding: .62rem 1rem; font-size: .98rem; }
+
+  .marcadores { margin-top: .5rem; gap: 1.3rem; }
+  .marcador-num { font-size: 1.3rem; }
+  .marcador-txt { font-size: .76rem; }
+  .termometro { margin-top: .45rem; }
+  .termometro-texto { font-size: .82rem; margin-top: .35rem; }
+  .remoto-estado { margin-top: .35rem; }
+}

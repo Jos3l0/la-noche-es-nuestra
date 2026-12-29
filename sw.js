@@ -1,7 +1,7 @@
 // Service worker de «La Noche es Nuestra»: cachea el shell para jugar offline.
 // Estrategia cache-first; las navegaciones caen a index.html cacheado.
 
-const CACHE = 'noche-v14';
+const CACHE = 'noche-v17';
 const ARCHIVOS = [
   './',
   './index.html',
