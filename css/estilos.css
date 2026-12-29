@@ -1877,3 +1877,81 @@ html[data-discreto="true"] .avatar-svg { filter: saturate(.45); }
   background: rgba(8, 3, 10, .35);
 }
 .chat-form input { flex: 1; min-width: 0; }
+
+/* ══ V8 · Chat móvil: hoja inferior a ancho completo, sin zoom ni desbordes ══
+   En celulares el teclado y el zoom automático de Chrome rompen los modales
+   centrados. El chat pasa a ser una hoja anclada abajo, de 100% de ancho,
+   con el input en 16px exactos (evita el auto-zoom) y altura atada al
+   visualViewport (--vvh) además de dvh. */
+.dialogo-chat { box-sizing: border-box; max-width: 100%; }
+.chat-cabecera > * { min-width: 0; }
+.chat-msg { box-sizing: border-box; }
+.chat-form { box-sizing: border-box; }
+.chat-form input { box-sizing: border-box; }
+
+@media (max-width: 639px) {
+  .dialogo { max-width: calc(100vw - 24px); }
+  .dialogo-carta { max-width: 94vw; }
+
+  .dialogo-chat {
+    position: fixed;
+    inset: auto 0 0 0;
+    margin: 0;
+    width: 100%;
+    max-width: 100vw;
+    min-width: 0;
+    border-left: 0;
+    border-right: 0;
+    border-bottom: 0;
+    border-radius: 22px 22px 0 0;
+    overflow: hidden;
+  }
+  .dialogo-chat[open] {
+    display: flex;
+    flex-direction: column;
+    height: min(86dvh, var(--vvh, 86dvh));
+    max-height: min(86dvh, var(--vvh, 86dvh));
+  }
+  .chat-cabecera {
+    flex: none;
+    padding: 12px 14px 10px;
+    gap: .5rem;
+  }
+  .chat-titulo { font-size: 1.15rem; }
+  .chat-lista {
+    flex: 1 1 auto;
+    min-height: 0;
+    padding: .7rem .75rem;
+    gap: .5rem;
+    overflow-x: hidden;
+  }
+  .chat-msg { max-width: 88%; }
+  .chat-msg.sistema { max-width: 100%; border-radius: 14px; font-size: .8rem; padding: .45rem .8rem; }
+  .chat-texto { font-size: .95rem; word-break: break-word; }
+  .chat-msg-cab { gap: .4rem; min-width: 0; }
+  .chat-msg-cab strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .chat-msg-cab small { flex: none; }
+  .chat-form {
+    flex: none;
+    padding: .55rem .65rem calc(.6rem + env(safe-area-inset-bottom));
+    gap: .45rem;
+  }
+  .chat-form input {
+    width: 0;
+    flex: 1 1 0;
+    min-width: 0;
+    font-size: 16px;
+    padding: .65rem .8rem;
+  }
+  .chat-form .btn {
+    flex: none;
+    padding: .65rem 1rem;
+    font-size: .9rem;
+  }
+}
+
+/* Contraste de burbujas: el color lo fija el texto directamente (gana a .dialogo p) */
+.chat-msg.propia .chat-texto { color: #2c0d10; }
+.chat-msg.sistema .chat-texto { color: var(--oro-fuerte); font-style: italic; }
+.chat-msg.otra .chat-texto { color: var(--tinta); }
+.chat-msg.propia .chat-msg-cab strong { color: #2c0d10; }

@@ -1557,9 +1557,22 @@ function conectarEventos() {
 }
 
 // ── Arranque ─────────────────────────────────────────────────────────────
+// Altura visible real (teclado abierto incluido) para que el chat móvil nunca desborde.
+function seguirVistaMovil() {
+  const vv = window.visualViewport;
+  if (!vv) return;
+  const aplicar = () => {
+    document.documentElement.style.setProperty('--vvh', `${Math.round(vv.height)}px`);
+  };
+  vv.addEventListener('resize', aplicar);
+  vv.addEventListener('scroll', aplicar);
+  aplicar();
+}
+
 function iniciar() {
   pintarIconos();
   iniciarAmbiente();
+  seguirVistaMovil();
   construirNiveles();
   construirSelectsPropias();
   construirLeyenda();
