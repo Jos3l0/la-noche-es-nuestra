@@ -1496,8 +1496,12 @@ html[data-discreto="true"] .casilla::after { display: none; }
   border: 1px solid var(--panel-borde);
   background: rgba(10, 4, 12, .32);
   text-align: left;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
   transition: box-shadow .25s ease, border-color .25s ease, transform .25s ease;
 }
+.jugador-placa:hover { border-color: rgba(238, 194, 125, .45); }
 .jugador-placa.activa {
   border-color: rgba(238, 194, 125, .75);
   box-shadow: 0 0 22px -6px rgba(238, 194, 125, .55), inset 0 1px 0 rgba(255, 240, 220, .15);

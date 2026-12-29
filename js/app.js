@@ -286,8 +286,22 @@ function pintarJugadores() {
   caja.replaceChildren();
   for (let j = 0; j < 2; j++) {
     const activo = partida.turno === j && partida.fase === 'turno';
-    const placa = document.createElement('div');
+    const placa = document.createElement('button');
+    placa.type = 'button';
     placa.className = `jugador-placa${activo ? ' activa' : ''}`;
+    placa.title = `Tocar para cambiar el avatar de ${partida.nombres[j]}`;
+    placa.setAttribute('aria-label', `Cambiar avatar de ${partida.nombres[j]}`);
+    placa.addEventListener('click', () => {
+      if (!partida) return;
+      const actuales = [avatarDe(0), avatarDe(1)];
+      actuales[j] = actuales[j] === 'mujer' ? 'hombre' : 'mujer';
+      partida = { ...partida, avatares: actuales };
+      perfil.avatares = actuales.slice();
+      guardarPerfil();
+      guardar('partida', partida);
+      renderJuego();
+      anunciar(`${partida.nombres[j]} ahora juega con el avatar de ${actuales[j] === 'mujer' ? 'ella' : 'él'}.`);
+    });
 
     const disco = document.createElement('span');
     disco.className = 'avatar-disc jugador-avatar';
