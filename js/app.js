@@ -279,6 +279,46 @@ function mazoDeLaNoche() {
   return cartasActivas(CARTAS, propias, soloPropias);
 }
 
+/** Placas de ambos jugadores (avatar, nombre y avance) con el turno resaltado en dorado. */
+function pintarJugadores() {
+  const caja = $('#jugadores');
+  if (!caja || !partida) return;
+  caja.replaceChildren();
+  for (let j = 0; j < 2; j++) {
+    const activo = partida.turno === j && partida.fase === 'turno';
+    const placa = document.createElement('div');
+    placa.className = `jugador-placa${activo ? ' activa' : ''}`;
+
+    const disco = document.createElement('span');
+    disco.className = 'avatar-disc jugador-avatar';
+    pintarAvatar(disco, avatarDe(j));
+    disco.setAttribute('aria-hidden', 'true');
+
+    const datos = document.createElement('div');
+    datos.className = 'jugador-datos';
+    const nombre = document.createElement('strong');
+    nombre.className = 'jugador-nombre';
+    nombre.textContent = partida.nombres[j];
+    const posicion = document.createElement('small');
+    posicion.className = 'jugador-pos';
+    posicion.textContent = `Casilla ${partida.tokens[j]}`;
+    const barra = document.createElement('div');
+    barra.className = 'jugador-barra';
+    barra.setAttribute('role', 'progressbar');
+    barra.setAttribute('aria-label', `Avance de ${partida.nombres[j]}`);
+    barra.setAttribute('aria-valuemin', '0');
+    barra.setAttribute('aria-valuemax', String(META));
+    barra.setAttribute('aria-valuenow', String(partida.tokens[j]));
+    const relleno = document.createElement('div');
+    relleno.className = 'jugador-relleno';
+    relleno.style.width = `${Math.round((partida.tokens[j] / META) * 100)}%`;
+    barra.append(relleno);
+    datos.append(nombre, posicion, barra);
+    placa.append(disco, datos);
+    caja.append(placa);
+  }
+}
+
 function renderJuego() {
   if (!partida) { mostrar('inicio'); return; }
   const turno = partida.turno;
@@ -317,6 +357,7 @@ function renderJuego() {
 
   $('#fichas-resumen').textContent = `${partida.nombres[0]}: casilla ${partida.tokens[0]}. ${partida.nombres[1]}: casilla ${partida.tokens[1]}. Le toca a ${partida.nombres[turno]}.`;
 
+  pintarJugadores();
   pintarTablero();
 }
 
@@ -337,7 +378,7 @@ function pintarTablero() {
     numero.textContent = String(i);
     const etiqueta = document.createElement('span');
     etiqueta.className = 'casilla-nombre';
-    etiqueta.textContent = tipo === 'inicio' ? 'Inicio' : (CATEGORIAS[tipo]?.nombre || '');
+    etiqueta.textContent = tipo === 'inicio' ? 'Inicio' : tipo === 'final' ? 'Final' : (CATEGORIAS[tipo]?.nombre || '');
     casilla.append(numero, etiqueta, icono(tipo));
 
     const aqui = [];
