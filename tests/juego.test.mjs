@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {
   META, CASILLAS, TABLERO, tirarDado, nivelPorTramo, nivelEfectivo,
   cartasActivas, elegirCarta, crearPartida, aplicarTirada, resolverCarta,
-  terminarNoche, normalizarPropia, cerrarNoche, esPartidaValida,
+  terminarNoche, normalizarPropia, cerrarNoche, esPartidaValida, normalizarAvatar,
   TIPOS_PROPIOS, TEXTO_MAX,
 } from '../js/juego.js';
 import { CARTAS, CATEGORIAS, NIVELES } from '../js/datos.js';
@@ -379,4 +379,21 @@ test('con un solo mazo de cartas propias la noche también funciona', () => {
   assert.equal(partida.fase, 'terminada');
   assert.equal(Math.max(...partida.tokens), META);
   assert.ok(partida.usadas.every(id => id.startsWith('p-')), 'sólo se usaron cartas propias');
+});
+
+test('los avatares se normalizan (mujer/hombre) y las partidas viejas siguen siendo válidas', () => {
+  assert.deepEqual(crearPartida({ nombres: ['A', 'B'] }, () => 0.1).avatares, ['mujer', 'hombre']);
+  assert.deepEqual(
+    crearPartida({ nombres: ['A', 'B'], avatares: ['hombre', 'cualquier-cosa'] }, () => 0.1).avatares,
+    ['hombre', 'hombre'],
+  );
+  assert.equal(normalizarAvatar('mujer', 1), 'mujer');
+  const vieja = crearPartida({ nombres: ['A', 'B'] }, () => 0.1);
+  delete vieja.avatares;
+  assert.equal(esPartidaValida(vieja), true, 'sin avatares: válida (la interfaz usa el valor por defecto)');
+  assert.equal(esPartidaValida({ ...vieja, avatares: ['alien', 'hombre'] }), false);
+  // La tirada conserva los avatares elegidos.
+  const conAvatares = crearPartida({ nombres: ['A', 'B'], avatares: ['hombre', 'mujer'] }, azar(5));
+  const tirada = aplicarTirada({ ...conAvatares, tokens: [10, 3] }, 2, CARTAS, azar(6));
+  assert.deepEqual(tirada.avatares, ['hombre', 'mujer']);
 });

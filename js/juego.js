@@ -101,14 +101,22 @@ export function elegirCarta({ tipo, techo, cartas, usadas = [], rng = Math.rando
 
 // ── Partida ──────────────────────────────────────────────────────────────
 
+const AVATARES = new Set(['mujer', 'hombre']);
+
+/** Avatar ilustrado de un jugador: 'mujer' u 'hombre' (por defecto, mujer para el 1.º y hombre para el 2.º). */
+export function normalizarAvatar(valor, indice) {
+  return AVATARES.has(valor) ? valor : (indice === 1 ? 'hombre' : 'mujer');
+}
+
 /** Crea una partida nueva con los datos de la pareja. */
-export function crearPartida({ nombres = [], nivelMax = 2, palabra = '' } = {}, rng = Math.random) {
+export function crearPartida({ nombres = [], nivelMax = 2, palabra = '', avatares = [] } = {}, rng = Math.random) {
   const nombre0 = limpio(nombres?.[0]) || 'Jugador 1';
   const nombre1 = limpio(nombres?.[1]) || 'Jugador 2';
   const nivel = [1, 2, 3].includes(Number(nivelMax)) ? Number(nivelMax) : 2;
   return {
     version: 1,
     nombres: [nombre0, nombre1],
+    avatares: [normalizarAvatar(avatares?.[0], 0), normalizarAvatar(avatares?.[1], 1)],
     nivelMax: nivel,
     palabra: limpio(palabra) || 'Pausa',
     tokens: [0, 0],
@@ -135,6 +143,9 @@ export function esPartidaValida(p) {
   if (!Array.isArray(p.usadas) || !p.usadas.every((u) => typeof u === 'string')) return false;
   if (p.turno !== 0 && p.turno !== 1) return false;
   if (typeof p.palabra !== 'string' || !p.palabra.trim()) return false;
+  // Partidas viejas no traen avatares: se aceptan y la interfaz usa los valores por defecto.
+  if (p.avatares !== undefined && (!Array.isArray(p.avatares) || p.avatares.length !== 2
+    || !p.avatares.every((a) => AVATARES.has(a)))) return false;
   if (p.fase === 'carta' || p.fase === 'final') {
     const c = p.cartaActual;
     if (!c || typeof c.texto !== 'string' || !TIPOS_JUEGO.has(c.tipo)) return false;

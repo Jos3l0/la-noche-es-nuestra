@@ -207,5 +207,6 @@ Guías recuperadas con la skill `modern-web-guidance` (`dialog`, `motion`, `acce
 
 ## 12. Changelog
 
+- **1.2.0** — Premium gold: avatares ilustrados de ella/él (`avatar()` en `js/iconos.js`, retratos deco en SVG con piel, pelo, barba, aros y joyería dorada; se eligen en Preparar y reemplazan la inicial en fichas, panel de turno, carta y final), tablero con filigrana de rombos y etiquetas de categoría, íconos de categoría más elaborados, ficha que viaja casilla por casilla con estela (WAAPI), dado con volteo 3D, estallido de chispas doradas al hacer una carta, grano fotográfico y entrada animada de pantallas. Todo movimiento respeta `prefers-reduced-motion`.
 - **1.1.0** — Estética nocturna V2: brasas flotantes en canvas (`js/ambiente.js`, se apagan con `prefers-reduced-motion` y en modo discreto), medallón lunar en el inicio, cabecera de cristal fija, botones con barrido de luz, tablero glossy, carta con marco ornamental y volteo 3D, gradientes en `oklch`/`oklab`. Publicación en GitHub y Cloudflare Pages.
 - **1.0.0** — Primera versión: tablero 36 + 93 cartas + editor de cartas propias + puerta +18 + pausa/palabra clave + modo discreto + PWA offline. 24 tests unitarios y E2E con Playwright en verde.

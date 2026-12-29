@@ -65,6 +65,7 @@ export const AJUSTES_INICIALES = Object.freeze({
 
 export const PERFIL_INICIAL = Object.freeze({
   nombres: ['', ''],
+  avatares: ['mujer', 'hombre'],
   nivelMax: 2,
   palabra: 'Pausa',
   soloPropias: false,

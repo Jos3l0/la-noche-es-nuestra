@@ -60,10 +60,20 @@
           <div class="campo">
             <label for="nombre-0">Jugador 1</label>
             <input id="nombre-0" name="nombre0" type="text" maxlength="24" autocomplete="off" placeholder="Tu nombre" required>
+            <label class="etiqueta-mini" for="avatar-0">Su avatar</label>
+            <select id="avatar-0" name="avatar0" aria-label="Avatar del jugador 1">
+              <option value="mujer">Ella</option>
+              <option value="hombre">Él</option>
+            </select>
           </div>
           <div class="campo">
             <label for="nombre-1">Jugador 2</label>
             <input id="nombre-1" name="nombre1" type="text" maxlength="24" autocomplete="off" placeholder="Su nombre" required>
+            <label class="etiqueta-mini" for="avatar-1">Su avatar</label>
+            <select id="avatar-1" name="avatar1" aria-label="Avatar del jugador 2">
+              <option value="mujer">Ella</option>
+              <option value="hombre" selected>Él</option>
+            </select>
           </div>
         </div>
 
@@ -91,6 +101,7 @@
     <section class="pantalla pantalla-juego" id="pantalla-juego" data-pantalla="juego" aria-labelledby="titulo-turno" hidden>
       <div class="panel-turno">
         <p class="sobretitulo" id="turno-etiqueta">Le toca a</p>
+        <div class="turno-avatar" id="turno-avatar" aria-hidden="true"></div>
         <h2 id="titulo-turno" class="nombre-turno">—</h2>
         <p class="bajada-turno" id="turno-ayuda">Tirá el dado y avanzá por el tablero.</p>
         <div class="dado-caja">
@@ -130,6 +141,7 @@
       <h2 id="titulo-final" class="titulo-principal"><span id="final-titulo-a">La noche</span> <em id="final-titulo-b">es de ustedes</em></h2>
       <p class="bajada bajada-grande" id="final-texto"></p>
       <div class="final-resumen">
+        <div class="final-avatares" id="final-avatares" aria-hidden="true"></div>
         <div class="final-cifra">
           <span id="final-chispas" class="final-num">0</span>
           <small id="final-chispas-txt">chispas esta noche</small>
@@ -253,7 +265,7 @@
           <span class="carta-nivel" id="carta-nivel" role="img" aria-label="Intensidad"></span>
         </span>
       </header>
-      <p class="carta-turno" id="carta-turno">Le toca a</p>
+      <p class="carta-turno"><span class="avatar-mini" id="carta-avatar" aria-hidden="true"></span><span id="carta-turno-txt">Le toca a</span></p>
       <blockquote class="carta-texto" id="carta-texto"></blockquote>
       <div class="carta-reloj" id="carta-reloj" hidden>
         <span class="reloj-num" id="reloj-num" aria-live="off">01:00</span>

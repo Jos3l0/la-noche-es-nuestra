@@ -4,13 +4,13 @@
 import {
   CATEGORIAS, NIVELES, TABLERO, META, CARTAS, TEXTO_MAX,
   tirarDado, nivelEfectivo, cartasActivas, crearPartida, aplicarTirada,
-  resolverCarta, terminarNoche, normalizarPropia, cerrarNoche, esPartidaValida,
+  resolverCarta, terminarNoche, normalizarPropia, cerrarNoche, esPartidaValida, normalizarAvatar,
 } from './juego.js';
 import {
   leer, guardar, borrar, borrarTodo,
   AJUSTES_INICIALES, PERFIL_INICIAL, STATS_INICIALES,
 } from './estado.js';
-import { icono, pintarIconos } from './iconos.js';
+import { icono, pintarIconos, avatar } from './iconos.js';
 import { crearSonido } from './sonido.js';
 import { iniciarAmbiente } from './ambiente.js';
 
@@ -27,6 +27,7 @@ if (!Array.isArray(perfil.nombres) || perfil.nombres.length !== 2) perfil.nombre
 perfil.nombres = perfil.nombres.map((n) => String(n ?? ''));
 if (![1, 2, 3].includes(perfil.nivelMax)) perfil.nivelMax = 2;
 if (typeof perfil.palabra !== 'string' || !perfil.palabra.trim()) perfil.palabra = 'Pausa';
+perfil.avatares = [normalizarAvatar(perfil.avatares?.[0], 0), normalizarAvatar(perfil.avatares?.[1], 1)];
 let soloPropias = Boolean(perfil.soloPropias);
 delete perfil.soloPropias; // se persiste con guardarPerfil(), pero la fuente en memoria es esta bandera
 
@@ -84,9 +85,48 @@ function anunciar(mensaje) {
   toastTimer = setTimeout(() => t.classList.remove('visible'), 4400);
 }
 
-function inicial(nombre) {
-  const letra = String(nombre || '').trim().charAt(0);
-  return letra ? letra.toLocaleUpperCase('es') : '?';
+/** Avatar ilustrado ('mujer' | 'hombre') de un jugador; partidas viejas usan el valor por defecto. */
+function avatarDe(jugador) {
+  return normalizarAvatar(partida?.avatares?.[jugador], jugador);
+}
+
+/** Pinta el avatar ilustrado dentro de un contenedor redondo (medallón/ficha). */
+function pintarAvatar(contenedor, genero) {
+  if (!contenedor) return;
+  contenedor.replaceChildren(avatar(genero));
+  contenedor.classList.toggle('avatar-mujer', genero === 'mujer');
+  contenedor.classList.toggle('avatar-hombre', genero !== 'mujer');
+}
+
+/** Estallido de chispas doradas/rosas desde el panel de turno (al hacer una carta). */
+function estallido() {
+  if (prefiereReducido()) return;
+  const panel = $('.panel-turno');
+  const r = panel ? panel.getBoundingClientRect() : null;
+  const cx = r ? r.left + r.width / 2 : window.innerWidth / 2;
+  const cy = r ? r.top + r.height / 2 : window.innerHeight / 2;
+  for (let i = 0; i < 22; i++) {
+    const p = document.createElement('span');
+    p.className = 'chispa-p';
+    const tam = 3 + Math.random() * 6;
+    p.style.width = `${tam}px`;
+    p.style.height = `${tam}px`;
+    p.style.left = `${cx}px`;
+    p.style.top = `${cy}px`;
+    p.style.background = i % 3 ? '#eec27d' : '#ff7d9c';
+    if (i % 4 === 0) p.classList.add('redonda');
+    document.body.append(p);
+    const angulo = Math.random() * Math.PI * 2;
+    const distancia = 70 + Math.random() * 150;
+    const x = Math.cos(angulo) * distancia;
+    const y = Math.sin(angulo) * distancia + 60;
+    const giro = Math.round(Math.random() * 320 - 160);
+    const animacion = p.animate([
+      { transform: 'translate(-50%, -50%) rotate(0deg) scale(1)', opacity: 1 },
+      { transform: `translate(calc(-50% + ${x}px), calc(-50% + ${y}px)) rotate(${giro}deg) scale(.2)`, opacity: 0 },
+    ], { duration: 750 + Math.random() * 450, easing: 'cubic-bezier(.16,.8,.3,1)' });
+    animacion.onfinish = () => p.remove();
+  }
 }
 
 function pintarLlamas(destino, nivel, total = 3) {
@@ -110,7 +150,7 @@ function pintarStats(contenedor, datos) {
 }
 
 function guardarPerfil() {
-  guardar('perfil', { nombres: perfil.nombres, nivelMax: perfil.nivelMax, palabra: perfil.palabra, soloPropias });
+  guardar('perfil', { nombres: perfil.nombres, nivelMax: perfil.nivelMax, palabra: perfil.palabra, avatares: perfil.avatares, soloPropias });
 }
 function guardarAjustes() {
   guardar('ajustes', { edadConfirmada: Boolean(ajustes.edadConfirmada), discreto: Boolean(ajustes.discreto), sonido: Boolean(ajustes.sonido) });
@@ -194,6 +234,8 @@ function renderInicio() {
 function abrirPreparar() {
   $('#nombre-0').value = perfil.nombres[0] || '';
   $('#nombre-1').value = perfil.nombres[1] || '';
+  $('#avatar-0').value = perfil.avatares[0];
+  $('#avatar-1').value = perfil.avatares[1];
   $('#palabra').value = perfil.palabra || 'Pausa';
   for (const radio of $$('input[name="nivel"]')) radio.checked = Number(radio.value) === (perfil.nivelMax || 2);
   $('#error-preparar').hidden = true;
@@ -242,6 +284,7 @@ function renderJuego() {
   const turno = partida.turno;
   $('#titulo-turno').textContent = partida.nombres[turno];
   $('#turno-etiqueta').textContent = 'Le toca a';
+  pintarAvatar($('#turno-avatar'), avatarDe(turno));
 
   const efectivo = nivelEfectivo(partida);
   const nivel = NIVELES[efectivo - 1];
@@ -292,7 +335,10 @@ function pintarTablero() {
     const numero = document.createElement('span');
     numero.className = 'casilla-num';
     numero.textContent = String(i);
-    casilla.append(numero, icono(tipo));
+    const etiqueta = document.createElement('span');
+    etiqueta.className = 'casilla-nombre';
+    etiqueta.textContent = tipo === 'inicio' ? 'Inicio' : (CATEGORIAS[tipo]?.nombre || '');
+    casilla.append(numero, etiqueta, icono(tipo));
 
     const aqui = [];
     if (partida.tokens[0] === i) aqui.push(0);
@@ -303,8 +349,8 @@ function pintarTablero() {
       for (const jugador of aqui) {
         const ficha = document.createElement('span');
         const activa = partida.turno === jugador && partida.fase === 'turno' && i !== META;
-        ficha.className = `ficha ficha-${jugador}${activa ? ' activa' : ''}`;
-        ficha.textContent = inicial(partida.nombres[jugador]);
+        ficha.className = `ficha ficha-${jugador} avatar-${avatarDe(jugador)}${activa ? ' activa' : ''}`;
+        ficha.append(avatar(avatarDe(jugador)));
         ficha.title = partida.nombres[jugador];
         caja.append(ficha);
       }
@@ -318,6 +364,62 @@ function pintarTablero() {
     fragmento.append(casilla);
   });
   tablero.append(fragmento);
+}
+
+/** Vuela la ficha del jugador casilla por casilla hasta su destino (con estela en el camino). */
+async function viajarFicha(jugador, desde, hasta) {
+  const caja = $('.tablero-caja');
+  const tablero = $('#tablero');
+  if (!caja || !tablero) return;
+  const casillas = tablero.children;
+  if (!casillas[desde]) return;
+
+  const voladora = document.createElement('div');
+  voladora.className = 'ficha-voladora';
+  voladora.append(avatar(avatarDe(jugador)));
+  caja.append(voladora);
+
+  const base = caja.getBoundingClientRect();
+  const tamAncho = casillas[desde].getBoundingClientRect().width;
+  const tam = Math.max(26, Math.min(40, tamAncho * 0.66));
+  voladora.style.width = `${tam}px`;
+  voladora.style.height = `${tam}px`;
+
+  const puntos = [];
+  for (let i = desde; i <= hasta; i++) {
+    const celda = casillas[i];
+    if (!celda) continue;
+    celda.classList.add('casilla-camino');
+    const r = celda.getBoundingClientRect();
+    const ultimo = i === hasta;
+    puntos.push({
+      x: r.left - base.left + r.width / 2,
+      y: r.top - base.top + r.height * 0.64 - (ultimo ? 0 : 7),
+    });
+  }
+  if (puntos.length < 2) {
+    voladora.remove();
+    for (const celda of casillas) celda.classList.remove('casilla-camino');
+    return;
+  }
+
+  const p0 = puntos[0];
+  voladora.style.transform = `translate(${p0.x - tam / 2}px, ${p0.y - tam / 2}px)`;
+  const fotogramas = puntos.map((p, i) => ({
+    transform: `translate(${p.x - tam / 2}px, ${p.y - tam / 2}px) scale(${i === puntos.length - 1 ? 1 : 1.14})`,
+  }));
+  const animacion = voladora.animate(fotogramas, {
+    duration: 190 * (hasta - desde) + 160,
+    easing: 'cubic-bezier(.45,.05,.35,1)',
+    fill: 'forwards',
+  });
+  try {
+    await animacion.finished;
+  } catch {
+    // animación cancelada (p. ej. elemento fuera del árbol): seguimos en destino
+  }
+  voladora.remove();
+  for (const celda of casillas) celda.classList.remove('casilla-camino');
 }
 
 async function tirar() {
@@ -355,6 +457,14 @@ async function tirar() {
   const nueva = aplicarTirada(partida, valor, mazoDeLaNoche());
   girando = false;
   if (!nueva) { renderJuego(); return; }
+  // La ficha viaja casilla por casilla antes de posarse en el destino (con movimiento reducido, no).
+  const jugador = partida.turno;
+  const desde = partida.tokens[jugador];
+  const hasta = nueva.tokens[jugador];
+  partida = { ...nueva, tokens: partida.tokens.slice() };
+  guardar('partida', partida);
+  renderJuego();
+  if (!reducido && hasta > desde) await viajarFicha(jugador, desde, hasta);
   partida = nueva;
   guardar('partida', partida);
   renderJuego();
@@ -440,12 +550,13 @@ function llenarCarta() {
   llamas.setAttribute('aria-label', `Intensidad ${c.nivel} de 3: ${NIVELES[c.nivel - 1].nombre}`);
 
   const quien = partida.nombres[partida.turno];
+  pintarAvatar($('#carta-avatar'), avatarDe(partida.turno));
   if (partida.fase === 'final') {
-    $('#carta-turno').textContent = `Cierre de la noche · la carta final la lee ${quien}`;
+    $('#carta-turno-txt').textContent = `Cierre de la noche · la carta final la lee ${quien}`;
   } else if (c.tipo === 'encuentro') {
-    $('#carta-turno').textContent = `Encuentro de ${partida.nombres[0]} y ${partida.nombres[1]}`;
+    $('#carta-turno-txt').textContent = `Encuentro de ${partida.nombres[0]} y ${partida.nombres[1]}`;
   } else {
-    $('#carta-turno').textContent = `Le toca a ${quien}`;
+    $('#carta-turno-txt').textContent = `Le toca a ${quien}`;
   }
 
   $('#carta-texto').textContent = c.texto;
@@ -489,7 +600,7 @@ function abrirCarta() {
 function finalizarNoche(finalizada) {
   if (!partida) return;
   const { chispas } = partida;
-  resultadoFinal = { chispas, finalizada, nombres: partida.nombres.slice() };
+  resultadoFinal = { chispas, finalizada, nombres: partida.nombres.slice(), avatares: [avatarDe(0), avatarDe(1)] };
   stats = cerrarNoche(stats, partida);
   guardar('stats', stats);
   borrar('partida');
@@ -518,6 +629,15 @@ function renderFinal() {
     : (r.finalizada
       ? `${r.nombres[0]} y ${r.nombres[1]} llegaron al final del tablero, con la carta de cierre cumplida. La noche queda para ustedes: el resto lo escriben ustedes.`
       : `La noche se cortó cuando quisieron. Lo jugado queda como recuerdo y la próxima empieza de cero.`);
+  const cajaAvatares = $('#final-avatares');
+  cajaAvatares.replaceChildren();
+  (r.avatares || ['mujer', 'hombre']).forEach((genero, i) => {
+    const disco = document.createElement('span');
+    disco.className = `avatar-disc avatar-${genero}`;
+    disco.append(avatar(genero));
+    disco.title = r.nombres[i] || '';
+    cajaAvatares.append(disco);
+  });
   $('#final-chispas').textContent = String(r.chispas);
   $('#final-chispas-txt').textContent = r.chispas === 1 ? 'chispa esta noche' : 'chispas esta noche';
   pintarStats($('#final-stats'), stats);
@@ -728,8 +848,9 @@ function conectarEventos() {
     perfil.nombres = [n0, n1];
     perfil.nivelMax = [1, 2, 3].includes(nivel) ? nivel : 2;
     perfil.palabra = palabra;
+    perfil.avatares = [normalizarAvatar($('#avatar-0').value, 0), normalizarAvatar($('#avatar-1').value, 1)];
     guardarPerfil();
-    partida = crearPartida({ nombres: [n0, n1], nivelMax: perfil.nivelMax, palabra });
+    partida = crearPartida({ nombres: [n0, n1], nivelMax: perfil.nivelMax, palabra, avatares: perfil.avatares });
     guardar('partida', partida);
     resultadoFinal = null;
     mostrar('juego');
@@ -862,6 +983,7 @@ function conectarEventos() {
     partida = resuelta;
     const ganadas = partida.chispas - antes;
     if (partida.fase === 'terminada') {
+      if (ganadas > 0) estallido();
       finalizarNoche(Boolean(partida.finalizada));
       return;
     }
@@ -871,6 +993,7 @@ function conectarEventos() {
     const siguiente = partida.nombres[partida.turno];
     if (ganadas > 0) {
       sonido.chispa();
+      estallido();
       anunciar(`${quien} sumó ${ganadas} ${ganadas === 1 ? 'chispa' : 'chispas'}. Le toca a ${siguiente}.`);
     } else {
       anunciar(`Pasó. Le toca a ${siguiente}.`);
