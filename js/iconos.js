@@ -46,6 +46,12 @@ const ICONOS = {
     circulo(12, 12, 8.5),
     ['path', { d: 'M3.5 12h17M12 3.5c2.4 2.4 3.6 5.2 3.6 8.5s-1.2 6.1-3.6 8.5c-2.4-2.4-3.6-5.2-3.6-8.5s1.2-6.1 3.6-8.5z' }],
   ],
+  chat: [
+    ['path', { d: 'M20.5 11.5a8 8 0 0 1-11.4 7.3L3.8 20.2l1.2-4.1A8 8 0 1 1 20.5 11.5z' }],
+    circulo(8.4, 11.4, 1.15, true),
+    circulo(12, 11.4, 1.15, true),
+    circulo(15.6, 11.4, 1.15, true),
+  ],
 
   // Categorías del tablero: emblemas rellenos estilo sello dorado (siluetas con detalle oscuro)
   inicio: [

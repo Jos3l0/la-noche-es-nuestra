@@ -319,6 +319,11 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
 
+  <button id="btn-chat" class="btn-chat" type="button" hidden aria-label="Abrir el chat de la noche">
+    <span data-icono="chat"></span>
+    <span class="chat-badge" id="chat-badge" hidden>0</span>
+  </button>
+
   <!-- ── Puerta de edad ──────────────────────────────────────────────── -->
   <dialog id="dlg-edad" class="dialogo dialogo-edad" aria-labelledby="edad-titulo" closedby="none">
     <p class="sobretitulo">Antes de entrar</p>
@@ -348,10 +353,27 @@
         <button type="button" class="btn btn-mini btn-fantasma" id="btn-reloj"><span data-icono="reloj"></span> Iniciar tiempo</button>
       </div>
       <p class="carta-pista" id="carta-pista">Cuando terminen, toquen «Hecho» y suman chispas. Si algo no les copa, «Paso» y sigue el otro turno.</p>
+      <button type="button" class="btn btn-mini btn-fantasma btn-carta-chat" id="btn-carta-chat" hidden><span data-icono="chat"></span> Responder en el chat</button>
       <div class="carta-acciones">
         <button type="submit" name="decision" value="hecho" class="btn btn-primario btn-grande" id="btn-hecho">Hecho</button>
         <button type="submit" name="decision" value="paso" class="btn btn-fantasma" id="btn-paso">Paso</button>
       </div>
+    </form>
+  </dialog>
+
+  <!-- ── Chat a distancia ────────────────────────────────────────────── -->
+  <dialog id="dlg-chat" class="dialogo dialogo-chat" aria-labelledby="chat-titulo">
+    <header class="chat-cabecera">
+      <h2 id="chat-titulo" class="titulo-seccion chat-titulo">Chat de la noche</h2>
+      <form method="dialog">
+        <button class="btn btn-mini btn-fantasma" value="cerrar">Cerrar</button>
+      </form>
+    </header>
+    <div class="chat-lista" id="chat-lista" role="log" aria-live="polite" aria-label="Mensajes del chat"></div>
+    <form id="form-chat" class="chat-form">
+      <label class="sr-only" for="chat-input">Escribí tu respuesta</label>
+      <input id="chat-input" type="text" maxlength="300" autocomplete="off" placeholder="Respondé la consigna o escribile algo lindo…">
+      <button type="submit" class="btn btn-primario">Enviar</button>
     </form>
   </dialog>
 

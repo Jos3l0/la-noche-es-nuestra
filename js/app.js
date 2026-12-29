@@ -74,6 +74,13 @@ let configAnfitrion = null;
 let nombreInvitadoPropio = '';
 let avatarInvitadoPropio = 'mujer';
 
+// Chat de la sala a distancia (se guarda sólo en este teléfono, por código de sala).
+let chatDatos = leer('chat', { codigo: '', mensajes: [] });
+if (!chatDatos || typeof chatDatos !== 'object') chatDatos = { codigo: '', mensajes: [] };
+if (!Array.isArray(chatDatos.mensajes)) chatDatos.mensajes = [];
+let chatMensajes = chatDatos.mensajes.filter((m) => m && typeof m.texto === 'string' && m.texto.trim());
+let chatSinLeer = 0;
+
 const PANTALLAS = {
   inicio: $('#pantalla-inicio'),
   preparar: $('#pantalla-preparar'),
@@ -365,6 +372,8 @@ function renderJuego() {
       : `Turno de ${partida.nombres[turno]} — está pensando…`;
   }
   pintarRemotoEstado();
+  const btnChat = $('#btn-chat');
+  if (btnChat) btnChat.hidden = !modoRemoto;
 
   $('#chispas-noche').textContent = String(partida.chispas);
   $('#nivel-actual').textContent = String(efectivo);
@@ -550,6 +559,11 @@ async function tirar() {
   guardar('partida', partida);
   renderJuego();
   difundirEstado();
+  if (modoRemoto) {
+    enviarMensajeSistema(partida.cartaActual
+      ? `Tirada de ${partida.nombres[jugador]}: salió ${valor} y cayó en la casilla ${hasta}. Consigna: ${partida.cartaActual.texto}`
+      : `Tirada de ${partida.nombres[jugador]}: salió ${valor} y avanzó a la casilla ${hasta}.`);
+  }
   if (partida.cartaActual) {
     if (!reducido) await esperar(140);
     cartaPendiente = true;
@@ -633,6 +647,7 @@ function llenarCarta() {
 
   const quien = partida.nombres[partida.turno];
   pintarAvatar($('#carta-avatar'), avatarDe(partida.turno));
+  $('#btn-carta-chat').hidden = !modoRemoto;
   if (partida.fase === 'final') {
     $('#carta-turno-txt').textContent = `Cierre de la noche · la carta final la lee ${quien}`;
   } else if (c.tipo === 'encuentro') {
@@ -705,6 +720,8 @@ function cortarRemoto() {
   soyAnfitrion = false;
   codigoRemoto = '';
   configAnfitrion = null;
+  const btnChat = $('#btn-chat');
+  if (btnChat) btnChat.hidden = true;
 }
 
 function pintarRemotoEstado() {
@@ -722,16 +739,22 @@ function aplicarAccionEntrante(mensaje) {
   if (!partida || !mensaje) return;
   if (mensaje.accion === 'tirar') {
     if (partida.fase !== 'turno') return;
-    const nueva = aplicarTirada(partida, tirarDado(), mazoDeLaNoche());
+    const valor = tirarDado();
+    const quienTira = partida.nombres[partida.turno];
+    const nueva = aplicarTirada(partida, valor, mazoDeLaNoche());
     if (!nueva) return;
     partida = nueva;
     guardar('partida', partida);
     if (pantallaActual === 'juego') renderJuego();
     difundirEstado();
+    enviarMensajeSistema(partida.cartaActual
+      ? `Tirada de ${quienTira}: salió ${valor} y cayó en la casilla ${partida.tokens[partida.turno]}. Consigna: ${partida.cartaActual.texto}`
+      : `Tirada de ${quienTira}: salió ${valor} y avanzó a la casilla ${partida.tokens[partida.turno]}.`);
     if (partida.cartaActual) abrirCarta();
   } else if (mensaje.accion === 'resolver') {
     if (partida.fase !== 'carta' && partida.fase !== 'final') return;
     const antes = partida.chispas;
+    const quienResuelve = partida.nombres[partida.turno];
     const resuelta = resolverCarta(partida, Boolean(mensaje.hecho));
     if (!resuelta) return;
     partida = resuelta;
@@ -742,6 +765,9 @@ function aplicarAccionEntrante(mensaje) {
     }
     if (partida.fase === 'terminada') {
       difundirEstado();
+      enviarMensajeSistema(mensaje.hecho
+        ? `${quienResuelve} cumplió la consigna y sumó ${partida.chispas - antes} chispas. Noche cerrada.`
+        : `${quienResuelve} pasó la consigna. Noche cerrada.`);
       if (partida.chispas > antes) estallido();
       finalizarNoche(Boolean(partida.finalizada));
       return;
@@ -749,6 +775,9 @@ function aplicarAccionEntrante(mensaje) {
     guardar('partida', partida);
     if (pantallaActual === 'juego') renderJuego();
     difundirEstado();
+    enviarMensajeSistema(mensaje.hecho
+      ? `${quienResuelve} cumplió la consigna y sumó ${partida.chispas - antes} chispas.`
+      : `${quienResuelve} pasó la consigna.`);
     if (partida.chispas > antes) {
       sonido.chispa();
       estallido();
@@ -834,6 +863,10 @@ function alRecibirRemoto(mensaje) {
     abrirPausa(true);
     return;
   }
+  if (mensaje.tipo === 'chat') {
+    agregarChat(mensaje, false);
+    return;
+  }
   if (mensaje.tipo === 'pausa-cierre') {
     if ($('#dlg-pausa').open) {
       ignorarCierrePausa = true;
@@ -873,6 +906,13 @@ function conectarACodigo(codigo, esAnfitrion) {
   modoRemoto = true;
   soyAnfitrion = esAnfitrion;
   codigoRemoto = codigo;
+  if (chatDatos.codigo && chatDatos.codigo !== codigo) {
+    chatMensajes = [];
+    chatSinLeer = 0;
+    actualizarBadgeChat();
+  }
+  chatDatos.codigo = codigo;
+  guardarChat();
   conexion = crearConexion(codigo, {
     alRecibir: alRecibirRemoto,
     alCambiarEstado: (estado) => {
@@ -890,6 +930,122 @@ function conectarACodigo(codigo, esAnfitrion) {
       }
       pintarRemotoEstado();
     },
+  });
+}
+
+// ── Chat de la sala (sólo a distancia) ───────────────────────────────────
+// Los mensajes viajan por el mismo WebSocket de la sala; los avisos del sistema
+// (tirada, consigna, Hecho/Paso) los genera el anfitrión para seguir el hilo.
+
+function miIndiceRemoto() {
+  return soyAnfitrion ? 0 : 1;
+}
+
+function guardarChat() {
+  guardar('chat', { codigo: codigoRemoto, mensajes: chatMensajes.slice(-120) });
+}
+
+function actualizarBadgeChat() {
+  const insignia = $('#chat-badge');
+  if (!insignia) return;
+  insignia.hidden = chatSinLeer === 0;
+  insignia.textContent = chatSinLeer > 9 ? '9+' : String(chatSinLeer);
+  $('#btn-chat')?.setAttribute(
+    'aria-label',
+    chatSinLeer > 0 ? `Abrir el chat de la noche, ${chatSinLeer} sin leer` : 'Abrir el chat de la noche',
+  );
+}
+
+function pintarChat() {
+  const lista = $('#chat-lista');
+  if (!lista) return;
+  lista.replaceChildren();
+  if (!chatMensajes.length) {
+    constpVacio();
+    return;
+  }
+  for (const m of chatMensajes) {
+    const burbuja = document.createElement('div');
+    burbuja.className = m.sistema ? 'chat-msg sistema' : (m.propia ? 'chat-msg propia' : 'chat-msg otra');
+    if (!m.sistema) {
+      const cabecera = document.createElement('div');
+      cabecera.className = 'chat-msg-cab';
+      const disco = document.createElement('span');
+      disco.className = `avatar-disc avatar-mini avatar-${m.avatar === 'hombre' ? 'hombre' : 'mujer'}`;
+      disco.append(avatar(m.avatar));
+      disco.setAttribute('aria-hidden', 'true');
+      const nombre = document.createElement('strong');
+      nombre.textContent = m.de || '';
+      const hora = document.createElement('small');
+      hora.textContent = new Date(m.ts || Date.now()).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' });
+      cabecera.append(disco, nombre, hora);
+      burbuja.append(cabecera);
+    }
+    const texto = document.createElement('p');
+    texto.className = 'chat-texto';
+    texto.textContent = m.texto;
+    burbuja.append(texto);
+    lista.append(burbuja);
+  }
+  lista.scrollTop = lista.scrollHeight;
+
+  function constpVacio() {
+    const vacio = document.createElement('p');
+    vacio.className = 'chat-vacio';
+    vacio.textContent = 'Todavía no hay mensajes. La primera respuesta a la consigna va acá.';
+    lista.append(vacio);
+  }
+}
+
+function agregarChat(mensaje, propia) {
+  const m = {
+    de: String(mensaje.de || '').slice(0, 24),
+    avatar: mensaje.avatar === 'hombre' ? 'hombre' : 'mujer',
+    texto: String(mensaje.texto || '').replace(/\s+/g, ' ').trim().slice(0, 300),
+    sistema: Boolean(mensaje.sistema),
+    ts: Number(mensaje.ts) || Date.now(),
+    propia: Boolean(propia),
+  };
+  if (!m.texto) return;
+  chatMensajes.push(m);
+  if (chatMensajes.length > 120) chatMensajes = chatMensajes.slice(-120);
+  guardarChat();
+  if ($('#dlg-chat')?.open) pintarChat();
+  else if (!m.propia) {
+    chatSinLeer += 1;
+    actualizarBadgeChat();
+  }
+}
+
+/** Mensaje del sistema que sólo difunde el anfitrión (tiradas y resoluciones). */
+function enviarMensajeSistema(texto) {
+  const m = { de: 'La noche', sistema: true, texto, ts: Date.now() };
+  agregarChat(m, true);
+  conexion?.enviar({ tipo: 'chat', de: m.de, sistema: true, texto: m.texto, ts: m.ts });
+}
+
+function enviarChatPropio(texto) {
+  const idx = miIndiceRemoto();
+  const m = {
+    de: partida?.nombres?.[idx] || nombreInvitadoPropio || 'Vos',
+    avatar: avatarDe(idx),
+    texto,
+    ts: Date.now(),
+  };
+  agregarChat(m, true);
+  conexion?.enviar({ tipo: 'chat', de: m.de, avatar: m.avatar, texto: m.texto, ts: m.ts });
+}
+
+function abrirChat() {
+  pintarChat();
+  chatSinLeer = 0;
+  actualizarBadgeChat();
+  const dialogo = $('#dlg-chat');
+  if (dialogo && !dialogo.open) dialogo.showModal();
+  requestAnimationFrame(() => {
+    $('#chat-input')?.focus();
+    const lista = $('#chat-lista');
+    if (lista) lista.scrollTop = lista.scrollHeight;
   });
 }
 
@@ -1156,6 +1312,19 @@ function conectarEventos() {
     $('#rem-unirse-texto').textContent = 'Escribí el código que te compartió tu pareja y entrá.';
     pintarRemotoEstado();
     anunciar('Sala cancelada.');
+  });
+
+  // Chat de la sala: botón flotante, acceso desde la carta y envío de mensajes
+  $('#btn-chat').addEventListener('click', abrirChat);
+  $('#btn-carta-chat').addEventListener('click', abrirChat);
+  $('#form-chat').addEventListener('submit', (evento) => {
+    evento.preventDefault();
+    const entrada = $('#chat-input');
+    const texto = entrada.value.trim();
+    if (!texto) return;
+    enviarChatPropio(texto);
+    entrada.value = '';
+    entrada.focus();
   });
   $('#btn-como').addEventListener('click', () => {
     const d = $('#dlg-como');
