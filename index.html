@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="es-AR" data-discreto="false">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <title>La Noche es Nuestra — juego de cartas y complicidad para parejas</title>
+  <meta name="description" content="Un tablero, un dado y cartas para dos. Juego de intimidad para parejas, gratis en el navegador, sin cuentas y sin conexión.">
+  <meta name="theme-color" content="#150a1b">
+  <meta name="color-scheme" content="dark">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="iconos/icono.svg" type="image/svg+xml">
+  <link rel="icon" href="iconos/icono-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="iconos/icono-192.png">
+  <link rel="stylesheet" href="css/estilos.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <canvas id="ambiente" aria-hidden="true"></canvas>
+  <a class="salta" href="#principal">Saltar al contenido</a>
+
+  <header class="cabecera">
+    <button id="marca" class="marca" type="button" aria-label="La Noche es Nuestra — ir al inicio">
+      <span class="marca-icono" data-icono="luna"></span>
+      <span class="marca-texto" id="marca-texto">La Noche es Nuestra</span>
+    </button>
+    <div class="cabecera-acciones">
+      <button id="btn-pausa" class="btn btn-pausa" type="button" hidden><span data-icono="pausa"></span> Pausa</button>
+      <button id="btn-opciones" class="btn-icono" type="button" aria-label="Opciones" title="Opciones"><span data-icono="ajustes"></span></button>
+    </div>
+  </header>
+
+  <main id="principal" tabindex="-1">
+
+    <!-- ── Inicio ─────────────────────────────────────────────────────── -->
+    <section class="pantalla pantalla-inicio" id="pantalla-inicio" data-pantalla="inicio" aria-labelledby="titulo-inicio">
+      <div class="heroe-luna" aria-hidden="true"><span class="heroe-icono" data-icono="luna"></span></div>
+      <p class="sobretitulo">Un juego para dos</p>
+      <h1 id="titulo-inicio" class="titulo-principal"><span id="titulo-a">La Noche</span> <em id="titulo-b">es Nuestra</em></h1>
+      <p class="bajada bajada-grande" id="bajada-inicio">Un tablero, un dado y ganas de quedarse despiertos.</p>
+      <div class="acciones-inicio">
+        <button id="btn-continuar" class="btn btn-primario btn-grande" type="button" hidden>Continuar la noche</button>
+        <p id="resumen-partida" class="nota" hidden></p>
+        <button id="btn-empezar" class="btn btn-primario btn-grande" type="button">Empezar la noche</button>
+        <div class="acciones-secundarias">
+          <button id="btn-mazos" class="btn btn-fantasma" type="button"><span data-icono="mazo"></span> Nuestras cartas</button>
+          <button id="btn-como" class="btn btn-fantasma" type="button"><span data-icono="libro"></span> Cómo se juega</button>
+        </div>
+      </div>
+      <dl class="stats" id="stats-inicio" aria-label="Estadísticas de la pareja" hidden></dl>
+      <p class="aviso-edad"><span class="aviso-icono" data-icono="escudo"></span><span id="aviso-texto">Sólo para mayores de 18. Jueguen con ganas y con permiso: cualquiera de los dos puede frenar cuando quiera.</span></p>
+    </section>
+
+    <!-- ── Preparar ───────────────────────────────────────────────────── -->
+    <section class="pantalla" id="pantalla-preparar" data-pantalla="preparar" aria-labelledby="titulo-preparar" hidden>
+      <p class="sobretitulo">Antes de empezar</p>
+      <h2 id="titulo-preparar" class="titulo-seccion">Preparen la noche</h2>
+      <form id="form-preparar" class="formulario" novalidate>
+        <div class="campo-doble">
+          <div class="campo">
+            <label for="nombre-0">Jugador 1</label>
+            <input id="nombre-0" name="nombre0" type="text" maxlength="24" autocomplete="off" placeholder="Tu nombre" required>
+          </div>
+          <div class="campo">
+            <label for="nombre-1">Jugador 2</label>
+            <input id="nombre-1" name="nombre1" type="text" maxlength="24" autocomplete="off" placeholder="Su nombre" required>
+          </div>
+        </div>
+
+        <fieldset class="intensidad">
+          <legend>¿Hasta dónde quieren llegar?</legend>
+          <p class="ayuda">La noche arranca suave y sube sola a medida que avanzan por el tablero. Lo que elijan acá es el techo.</p>
+          <div class="niveles" id="niveles"></div>
+        </fieldset>
+
+        <div class="campo">
+          <label for="palabra">Palabra clave</label>
+          <input id="palabra" name="palabra" type="text" maxlength="24" autocomplete="off" value="Pausa" aria-describedby="ayuda-palabra">
+          <p class="ayuda" id="ayuda-palabra">Si alguien la dice, se frena todo. Sin explicaciones y sin enojos. También pueden tocar «Pausa» o la tecla Esc.</p>
+        </div>
+
+        <p class="error" id="error-preparar" role="alert" hidden></p>
+        <div class="acciones-form">
+          <button type="submit" class="btn btn-primario btn-grande">Empezar la noche</button>
+          <button type="button" class="btn btn-fantasma" data-volver="inicio">Volver</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- ── Juego ──────────────────────────────────────────────────────── -->
+    <section class="pantalla pantalla-juego" id="pantalla-juego" data-pantalla="juego" aria-labelledby="titulo-turno" hidden>
+      <div class="panel-turno">
+        <p class="sobretitulo" id="turno-etiqueta">Le toca a</p>
+        <h2 id="titulo-turno" class="nombre-turno">—</h2>
+        <p class="bajada-turno" id="turno-ayuda">Tirá el dado y avanzá por el tablero.</p>
+        <div class="dado-caja">
+          <div class="dado" id="dado" role="img" aria-label="Dado sin tirar">?</div>
+          <button id="btn-dado" class="btn btn-primario btn-grande" type="button"><span data-icono="dado"></span> Tirar el dado</button>
+        </div>
+        <div class="marcadores">
+          <div class="marcador">
+            <span class="marcador-num" id="chispas-noche">0</span>
+            <span class="marcador-txt">chispas de la noche</span>
+          </div>
+          <div class="marcador">
+            <span class="marcador-num" id="nivel-actual">1</span>
+            <span class="marcador-txt" id="nivel-actual-txt">Coqueto</span>
+          </div>
+        </div>
+        <div class="termometro">
+          <div class="termometro-barra" role="progressbar" aria-label="Avance hacia el final" aria-valuemin="0" aria-valuemax="100" id="termometro-barra"><div class="termometro-relleno" id="termometro-relleno"></div></div>
+          <p class="termometro-texto" id="termometro-texto">Tramo 1 de 3</p>
+        </div>
+        <p class="sr-only" id="fichas-resumen" aria-live="polite"></p>
+      </div>
+
+      <div class="tablero-caja">
+        <div id="tablero" class="tablero" role="group" aria-label="Tablero de 36 casillas"></div>
+      </div>
+
+      <details class="leyenda">
+        <summary>Qué significa cada casilla</summary>
+        <ul id="leyenda-lista" class="leyenda-lista"></ul>
+      </details>
+    </section>
+
+    <!-- ── Final ──────────────────────────────────────────────────────── -->
+    <section class="pantalla pantalla-final" id="pantalla-final" data-pantalla="final" aria-labelledby="titulo-final" hidden>
+      <p class="sobretitulo" id="final-etiqueta">Fin de la noche</p>
+      <h2 id="titulo-final" class="titulo-principal"><span id="final-titulo-a">La noche</span> <em id="final-titulo-b">es de ustedes</em></h2>
+      <p class="bajada bajada-grande" id="final-texto"></p>
+      <div class="final-resumen">
+        <div class="final-cifra">
+          <span id="final-chispas" class="final-num">0</span>
+          <small id="final-chispas-txt">chispas esta noche</small>
+        </div>
+        <dl class="stats" id="final-stats" aria-label="Estadísticas acumuladas"></dl>
+      </div>
+      <div class="acciones-form acciones-final">
+        <button id="btn-otra" class="btn btn-primario btn-grande" type="button">Otra noche</button>
+        <button id="btn-inicio" class="btn btn-fantasma" type="button">Volver al inicio</button>
+      </div>
+    </section>
+
+    <!-- ── Nuestras cartas ────────────────────────────────────────────── -->
+    <section class="pantalla" id="pantalla-mazos" data-pantalla="mazos" aria-labelledby="titulo-mazos" hidden>
+      <p class="sobretitulo">A su manera</p>
+      <h2 id="titulo-mazos" class="titulo-seccion">Nuestras cartas</h2>
+      <p class="bajada">Escriban sus propias cartas. Se suman al mazo original; si quieren jugar sólo con las de ustedes, activen «Sólo nuestras cartas».</p>
+
+      <form id="form-propia" class="formulario formulario-carta" novalidate>
+        <div class="campo-doble">
+          <div class="campo">
+            <label for="propia-tipo">Casilla</label>
+            <select id="propia-tipo" name="tipo"></select>
+          </div>
+          <div class="campo">
+            <label for="propia-nivel">Intensidad</label>
+            <select id="propia-nivel" name="nivel"></select>
+          </div>
+        </div>
+        <p class="ayuda ayuda-tipo" id="propia-tipo-ayuda"></p>
+        <div class="campo">
+          <label for="propia-texto">Texto de la carta</label>
+          <textarea id="propia-texto" name="texto" rows="3" maxlength="180" required placeholder="Escriban algo que quieran que aparezca esta noche..."></textarea>
+          <p class="ayuda"><span id="propia-contador">0</span>/180 · Se guarda sólo en este dispositivo.</p>
+        </div>
+        <p class="error" id="error-propia" role="alert" hidden></p>
+        <div class="acciones-form">
+          <button type="submit" class="btn btn-primario"><span data-icono="mas"></span> Agregar carta</button>
+          <button type="button" class="btn btn-fantasma" data-volver="origen">Volver</button>
+        </div>
+      </form>
+
+      <div class="lista-propias-cabecera">
+        <h3 id="titulo-lista-propias" class="subtitulo">Guardadas (<span id="propias-cantidad">0</span>)</h3>
+      </div>
+      <ul id="lista-propias" class="lista-propias" aria-labelledby="titulo-lista-propias"></ul>
+      <p class="vacio" id="propias-vacio">Todavía no escribieron ninguna. La primera puede ser sobre algo que les dé un poquito de vergüenza.</p>
+    </section>
+
+    <!-- ── Opciones ───────────────────────────────────────────────────── -->
+    <section class="pantalla" id="pantalla-opciones" data-pantalla="opciones" aria-labelledby="titulo-opciones" hidden>
+      <p class="sobretitulo">A su medida</p>
+      <h2 id="titulo-opciones" class="titulo-seccion">Opciones</h2>
+
+      <div class="opciones-lista">
+        <label class="opcion" for="opt-discreto">
+          <span class="opcion-txt"><strong>Modo discreto</strong><small>Título neutro («Noche») y colores sobrios, por si alguien mira la pantalla.</small></span>
+          <input type="checkbox" id="opt-discreto" class="switch">
+        </label>
+        <label class="opcion" for="opt-sonido">
+          <span class="opcion-txt"><strong>Sonidos</strong><small>Tonos suaves para el dado, las cartas y las chispas.</small></span>
+          <input type="checkbox" id="opt-sonido" class="switch">
+        </label>
+        <label class="opcion" for="opt-solo-propias">
+          <span class="opcion-txt"><strong>Sólo nuestras cartas</strong><small>Ignora el mazo original y juega únicamente con las cartas que escribieron ustedes.</small></span>
+          <input type="checkbox" id="opt-solo-propias" class="switch">
+        </label>
+        <div class="opcion opcion-select">
+          <span class="opcion-txt"><label for="opt-nivel"><strong>Nivel máximo</strong></label><small id="opt-nivel-nota">Se usa como valor inicial al preparar la noche.</small></span>
+          <select id="opt-nivel" aria-label="Nivel máximo">
+            <option value="1">1 · Coqueto</option>
+            <option value="2">2 · Picante</option>
+            <option value="3">3 · Íntimo</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="peligro">
+        <h3 class="subtitulo">Datos en este dispositivo</h3>
+        <p class="ayuda">Todo se guarda sólo en este navegador: no hay cuentas, servidores ni copias en la nube. Si borran los datos del sitio, se van las cartas, las estadísticas y la partida a medias.</p>
+        <button id="btn-borrar-todo" class="btn btn-peligro" type="button"><span data-icono="basura"></span> Borrar todos mis datos</button>
+      </div>
+
+      <div class="acciones-form">
+        <button type="button" class="btn btn-primario" data-volver="origen">Volver</button>
+      </div>
+    </section>
+
+    <!-- ── Salida (para quien dice «No, gracias» en la puerta de edad) ── -->
+    <section class="pantalla pantalla-salida" id="pantalla-salida" data-pantalla="salida" aria-labelledby="titulo-salida" hidden>
+      <h2 id="titulo-salida" class="titulo-seccion">Hasta la próxima.</h2>
+      <p class="bajada">Podés cerrar esta pestaña cuando quieras.</p>
+    </section>
+  </main>
+
+  <footer class="pie">
+    <p id="pie-texto">Hecho para dos. Sin cuentas, sin servidores, sin vueltas.</p>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- ── Puerta de edad ──────────────────────────────────────────────── -->
+  <dialog id="dlg-edad" class="dialogo dialogo-edad" aria-labelledby="edad-titulo" closedby="none">
+    <p class="sobretitulo">Antes de entrar</p>
+    <h2 id="edad-titulo" class="titulo-seccion">Un juego para personas adultas</h2>
+    <p>«La Noche es Nuestra» propone cartas y desafíos de intimidad para jugar en pareja.</p>
+    <p>Al entrar confirmás que vos y quien te acompaña son <strong>mayores de 18 años</strong> y que participan por voluntad propia. Cualquiera de los dos puede frenar cuando quiera.</p>
+    <form method="dialog" class="dialogo-acciones">
+      <button value="salir" class="btn btn-fantasma">No, gracias</button>
+      <button value="entrar" class="btn btn-primario btn-grande" autofocus>Soy mayor de 18 — Entrar</button>
+    </form>
+  </dialog>
+
+  <!-- ── Carta ───────────────────────────────────────────────────────── -->
+  <dialog id="dlg-carta" class="dialogo dialogo-carta" aria-labelledby="carta-tipo-nombre" closedby="none">
+    <form method="dialog" class="carta" id="carta-form">
+      <header class="carta-cabecera">
+        <span class="carta-tipo"><span class="carta-tipo-icono" id="carta-tipo-icono" aria-hidden="true"></span><span id="carta-tipo-nombre">Carta</span></span>
+        <span class="carta-marcas">
+          <span class="carta-propia" id="carta-propia" hidden>De ustedes</span>
+          <span class="carta-nivel" id="carta-nivel" role="img" aria-label="Intensidad"></span>
+        </span>
+      </header>
+      <p class="carta-turno" id="carta-turno">Le toca a</p>
+      <blockquote class="carta-texto" id="carta-texto"></blockquote>
+      <div class="carta-reloj" id="carta-reloj" hidden>
+        <span class="reloj-num" id="reloj-num" aria-live="off">01:00</span>
+        <button type="button" class="btn btn-mini btn-fantasma" id="btn-reloj"><span data-icono="reloj"></span> Iniciar tiempo</button>
+      </div>
+      <p class="carta-pista" id="carta-pista">Cuando terminen, toquen «Hecho» y suman chispas. Si algo no les copa, «Paso» y sigue el otro turno.</p>
+      <div class="carta-acciones">
+        <button type="submit" name="decision" value="hecho" class="btn btn-primario btn-grande" id="btn-hecho">Hecho</button>
+        <button type="submit" name="decision" value="paso" class="btn btn-fantasma" id="btn-paso">Paso</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- ── Pausa ───────────────────────────────────────────────────────── -->
+  <dialog id="dlg-pausa" class="dialogo dialogo-pausa" aria-labelledby="pausa-titulo" closedby="none">
+    <p class="sobretitulo">Todo se detiene</p>
+    <h2 id="pausa-titulo" class="titulo-seccion">Pausa</h2>
+    <p class="pausa-palabra">La palabra acordada es <strong id="pausa-palabra">«Pausa»</strong>.</p>
+    <p>Cualquiera de los dos puede decirla y se frena todo, sin explicaciones ni enojos. Respiren. Tómense el tiempo que necesiten.</p>
+    <form method="dialog" class="dialogo-acciones">
+      <button value="terminar" class="btn btn-fantasma">Terminar por hoy</button>
+      <button value="seguir" class="btn btn-primario btn-grande" autofocus>Seguimos</button>
+    </form>
+  </dialog>
+
+  <!-- ── Cómo se juega ───────────────────────────────────────────────── -->
+  <dialog id="dlg-como" class="dialogo dialogo-como" aria-labelledby="como-titulo" closedby="any">
+    <p class="sobretitulo">Las reglas, cortas</p>
+    <h2 id="como-titulo" class="titulo-seccion">Cómo se juega</h2>
+
+    <h3 class="subtitulo">El objetivo</h3>
+    <p>Llegar a la casilla final del tablero. No hay perdedores: las chispas se suman entre los dos y se guardan como recuerdo de la noche.</p>
+
+    <h3 class="subtitulo">Turno por turno</h3>
+    <ol class="lista-reglas">
+      <li>Cada uno tira el dado y avanza su ficha desde el inicio.</li>
+      <li>La casilla donde cae indica el tipo de carta: Confesión, Desafío, Beso, Caricia, Brindis o Sorpresa.</li>
+      <li>Si la hacen, tocan «Hecho» y suman chispas según la intensidad de la carta (1, 2 o 3). Si prefieren pasar, tocan «Paso»: no resta ni pasa nada.</li>
+      <li>Si caen en la misma casilla que su pareja, se abre un <strong>Encuentro</strong>: se juega de a dos y suma una chispa extra.</li>
+      <li>Quien llega primero al final se lleva la carta de cierre «La noche es nuestra». Después, la noche es de ustedes.</li>
+    </ol>
+
+    <h3 class="subtitulo">La temperatura sube sola</h3>
+    <p>El tablero tiene tres tramos. En el primero salen cartas Coqueto; en el segundo, hasta Picante; en el tercero, hasta el nivel más alto que hayan elegido. Nunca van a salir cartas por encima de su techo.</p>
+
+    <h3 class="subtitulo">La palabra clave</h3>
+    <p>El botón «Pausa» (o la tecla Esc) está siempre disponible, también arriba de una carta. Cualquiera de los dos puede frenar en cualquier momento, sin dar motivos. La palabra acordada al empezar es la misma cosa, dicha en voz alta.</p>
+
+    <h3 class="subtitulo">Lo que se guarda</h3>
+    <p>Todo queda en este navegador: nombres, partida a medias, cartas propias y estadísticas. No hay cuentas ni servidores. Pueden borrarlo en Opciones cuando quieran.</p>
+
+    <form method="dialog" class="dialogo-acciones">
+      <button value="cerrar" class="btn btn-primario btn-grande" autofocus>Entendido</button>
+    </form>
+  </dialog>
+
+  <!-- ── Confirmación genérica ───────────────────────────────────────── -->
+  <dialog id="dlg-confirmar" class="dialogo dialogo-confirmar" aria-labelledby="confirmar-titulo" aria-describedby="confirmar-texto" closedby="none">
+    <h2 id="confirmar-titulo" class="titulo-seccion">¿Seguro?</h2>
+    <p id="confirmar-texto"></p>
+    <form method="dialog" class="dialogo-acciones">
+      <button value="no" class="btn btn-fantasma" autofocus>Cancelar</button>
+      <button value="si" class="btn btn-peligro">Sí</button>
+    </form>
+  </dialog>
+
+  <noscript>
+    <p class="sin-js">«La Noche es Nuestra» necesita JavaScript activado para funcionar. No se envía ningún dato a ningún servidor.</p>
+  </noscript>
+</body>
+</html>

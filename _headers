@@ -1,0 +1,10 @@
+# Headers de Cloudflare Pages — la app ya trae CSP por meta; esto suma defensa en el borde.
+# El service worker nunca se cachea en el CDN: las versiones nuevas tienen que llegar.
+/sw.js
+  Cache-Control: no-cache
+/manifest.webmanifest
+  Cache-Control: no-cache
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()

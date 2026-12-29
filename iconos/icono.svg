@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="La Noche es Nuestra">
+  <defs>
+    <linearGradient id="fondo" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#33122e"/>
+      <stop offset="1" stop-color="#10060f"/>
+    </linearGradient>
+    <radialGradient id="brillo" cx=".72" cy=".22" r=".62">
+      <stop offset="0" stop-color="#f08aa4" stop-opacity=".55"/>
+      <stop offset=".55" stop-color="#7d1230" stop-opacity=".25"/>
+      <stop offset="1" stop-color="#7d1230" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="oro" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fbe3b6"/>
+      <stop offset=".55" stop-color="#eec27d"/>
+      <stop offset="1" stop-color="#e59a6a"/>
+    </linearGradient>
+    <mask id="luna">
+      <rect width="512" height="512" fill="#000"/>
+      <circle cx="244" cy="264" r="150" fill="#fff"/>
+      <circle cx="312" cy="206" r="136" fill="#000"/>
+    </mask>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#fondo)"/>
+  <rect width="512" height="512" rx="112" fill="url(#brillo)"/>
+  <circle cx="244" cy="264" r="150" fill="url(#oro)" mask="url(#luna)"/>
+  <path d="M372 132l16 42 42 16-42 16-16 42-16-42-42-16 42-16z" fill="#fbe3b6"/>
+  <path d="M398 300l9 23 23 9-23 9-9 23-9-23-23-9 23-9z" fill="#f0a184" opacity=".9"/>
+  <circle cx="330" cy="386" r="7" fill="#fbe3b6" opacity=".8"/>
+  <circle cx="156" cy="128" r="5" fill="#f08aa4" opacity=".8"/>
+</svg>
